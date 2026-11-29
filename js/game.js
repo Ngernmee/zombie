@@ -103,7 +103,7 @@ function shoot(){if(!P.gun||P.car||P.rel>0||fcd>0)return;const g=GUN[P.gun];if(P
  cam.getWorldDirection(dv);let best=null,bt=80;
  Z.forEach(q=>{const vx=q.x-cam.position.x,vy=1.2-cam.position.y,vz=q.z-cam.position.z,t=vx*dv.x+vy*dv.y+vz*dv.z;if(t<0||t>=bt)return;const a=vx-dv.x*t,b=vy-dv.y*t,c=vz-dv.z*t;if(Math.hypot(a,b*.6,c)<.8){best=q;bt=t}});
  const sv=svRay(dv,best?bt:80);if(sv){hurtSV(sv.s,g.dmg);best=null}if(best&&free(cam.position.x+dv.x*bt*.5,cam.position.z+dv.z*bt*.5,0)){best.hp-=g.dmg;best.hit=.25;best.aw=1;best.wt=6;best.wx=P.x;best.wz=P.z;best.x+=dv.x*.5;best.z+=dv.z*.5;if(best.hp<=0){kills++;kill(Z.indexOf(best))}}}
-function kill(i){sc.remove(Z[i].s);Z.splice(i,1)}
+function kill(i){corpse(Z[i]);sc.remove(Z[i].s);Z.splice(i,1)}
 function die(){onDie();dead=1;document.exitPointerLock&&document.exitPointerLock();document.body.classList.remove('playing');const s=$('story');s.className='dead';s.style.display='flex';$('sb').innerHTML='<div class=skull>YOU DIED</div><h1>คุณตายแล้ว</h1><p>รอดชีวิตมาได้ <b>'+Math.floor(tm/288)+'</b> วัน</p><button onclick="location.reload()">เริ่มใหม่</button>'}
 // ---------- เกมลูป ----------
 function update(dt){tm+=dt;fcd-=dt;const h=(7+tm/12)%24,d=cl(.5+.9*Math.cos((h-13)/24*2*PI),0,1),night=h>=19||h<5.5;
@@ -112,13 +112,13 @@ function update(dt){tm+=dt;fcd-=dt;const h=(7+tm/12)%24,d=cl(.5+.9*Math.cos((h-1
  P.food-=dt*.3;if(P.food<=0){P.food=0;P.hp-=dt*2}if(P.hp<=0)die();
  if(P.rel>0){P.rel-=dt;if(P.rel<=0){const g=GUN[P.gun],n=Math.min(P.res,g.n-P.mag);P.mag+=n;P.res-=n}}
  if(P.car)drive(dt);else walk(dt);
- car.position.set(C.x,0,C.z);car.rotation.y=C.rot;car.visible=!P.car;
- if(keys.Mouse0)shoot();const aim=keys.Mouse2&&!P.car;cam.fov+=((aim?45:75)-cam.fov)*.2;cam.updateProjectionMatrix();const rl=P.rel>0;$('gun').classList.toggle('a',!!aim&&!rl);if(P.gun){const gk=P.gun+(rl?'r':aim?'a':'h');if($('gun').dataset.i!=gk){$('gun').dataset.i=gk;$('gun').style.backgroundImage='url('+(rl?A[P.gun=='rifle'?'rifle_rel':'pistol_rel']:aim?A[P.gun+'_aim']:A[P.gun=='rifle'?'fp':'pistol_fp']).src+')'}}
+ car.position.set(C.x,0,C.z);car.rotation.y=C.rot;car.visible=true;
+ if(keys.Mouse0)shoot();const aim=keys.Mouse2&&!P.car;cam.fov+=((aim?45:75)-cam.fov)*.2;cam.updateProjectionMatrix();const rl=P.rel>0;$('gun').classList.toggle('a',!!aim&&!rl);if(P.gun)gunImg(aim,rl);
  if(!P.car)for(let i=I.length-1;i>=0;i--){const o=I[i];if(dist(P,o)>1.8)continue;let m='';
   if(o.t=='pistol'||o.t=='rifle'){pickGun(o.t);m='<i class="ic i-gun"></i> เก็บปืน'}
   else if(o.t=='ammo'){P.bag.ammo++;m='<i class="ic i-box"></i> เก็บกระสุนเข้ากระเป๋า (กด I)'}else if(o.t=='food'){P.bag.food++;m='<i class="ic i-food"></i> เก็บอาหารเข้ากระเป๋า (กด I)'}else if(o.t=='med'){P.bag.med=(P.bag.med||0)+1;m='<i class="ic i-med"></i> เก็บชุดปฐมพยาบาล (กด I)'}else{P.wood++;m='<i class="ic i-wood"></i> เก็บไม้'}
   msg(m);sfx('pick');sc.remove(o.s);I.splice(i,1)}
- spT-=dt;if(night&&Z.length<22&&spT<=0){spT=.8;const a=R()*PI*2,r=25+R()*20,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;if(free(x,z,1)){const s=new T.Sprite(SM.zombie);s.center.set(.5,0);s.scale.set(2.4*TX.zombie.asp,2.4,1);sc.add(s);Z.push(mkZ(s,x,z))}}
+ spT-=dt;if(night&&Z.length<14&&spT<=0){spT=1.5;const a=R()*PI*2,r=25+R()*20,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;if(free(x,z,1)){const s=new T.Sprite(SM.zombie);s.center.set(.5,0);s.scale.set(2.4*TX.zombie.asp,2.4,1);sc.add(s);Z.push(mkZ(s,x,z))}}
  zombiesUpdate(dt,night);svUpdate(dt,night);tagsUpdate();evUpdate(dt,night);
  }
 function walk(dt){const sp=[3.2,1.6,.8][P.st]*(keys.ShiftLeft&&P.st==0?1.9:1),f=(keys.KeyW?1:0)-(keys.KeyS?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),s=Math.sin(P.yaw),c=Math.cos(P.yaw),n=Math.hypot(f,r)||1;
@@ -126,10 +126,10 @@ function walk(dt){const sp=[3.2,1.6,.8][P.st]*(keys.ShiftLeft&&P.st==0?1.9:1),f=
  P.vy-=18*dt;P.j+=P.vy*dt;if(P.j<=0){P.j=0;P.vy=0}P.y+=([1.7,1.1,.5][P.st]-P.y)*Math.min(1,10*dt);
  P.gy=(P.gy||0)+(hgt(P.x,P.z)-(P.gy||0))*Math.min(1,12*dt);const mvb=(f||r)&&P.j==0&&!keys.Mouse2;P.bb=(P.bb||0)+(mvb?sp*dt*2.3:0);P.ba=(P.ba||0)+((mvb?Math.min(.035+sp*.011,.1):0)-(P.ba||0))*Math.min(1,8*dt);const bs=Math.sin(P.bb);cam.position.set(P.x,P.y+P.j+P.gy+Math.abs(bs)*P.ba,P.z);cam.rotation.set(P.pit+Math.abs(Math.cos(P.bb))*P.ba*.12,P.yaw,bs*P.ba*.16);const gn=$('gun');gn.style.marginBottom=(-Math.abs(bs)*P.ba*220)+'px';gn.style.marginRight=(bs*P.ba*260)+'px'}
 function drive(dt){const go=C.on&&C.fuel>0;if(keys.KeyW&&go)C.v+=12*dt;else if(keys.KeyS)C.v-=(C.v>0?22:8)*dt;else C.v-=Math.sign(C.v)*Math.min(Math.abs(C.v),3*dt);
- C.v=cl(C.v,-8,24);const st=(keys.KeyA?1:0)-(keys.KeyD?1:0);C.rot+=st*dt*1.5*cl(C.v/5,-1,1);sw+=(st*1.1-sw)*.15;
+ C.v=cl(C.v,-8,24);const st=(keys.KeyA?1:0)-(keys.KeyD?1:0)||(window.GPS||0);C.sa=(C.sa||0)+((st*(.62/(1+Math.abs(C.v)*.09)))-(C.sa||0))*Math.min(1,dt*6);C.rot+=C.v/2.7*Math.tan(C.sa)*dt;sw+=(st*1.1-sw)*.15;
  C.x-=Math.sin(C.rot)*C.v*dt;C.z-=Math.cos(C.rot)*C.v*dt;if(push(C,2))C.v*=-.3;
  if(C.on)C.fuel=Math.max(0,C.fuel-(.03+Math.abs(C.v)*.015)*dt);P.x=C.x;P.z=C.z;
- cam.position.set(C.x-Math.cos(C.rot)*.45+Math.sin(C.rot)*.3,1.3,C.z+Math.sin(C.rot)*.45+Math.cos(C.rot)*.3);cam.rotation.set(-.12,C.rot,0);
+ if(C.cy==null)C.cy=C.rot;let dY=C.rot-C.cy;dY=Math.atan2(Math.sin(dY),Math.cos(dY));C.cy+=dY*Math.min(1,dt*3.5);{const bx=Math.sin(C.cy),bz=Math.cos(C.cy),dd=7.5+Math.min(Math.abs(C.v)*.12,2.5);cam.position.set(C.x+bx*dd,3.4+Math.abs(C.v)*.04,C.z+bz*dd);cam.lookAt(C.x-bx*3,1.2,C.z-bz*3)}P.yaw=C.rot;P.pit=0;
  cockpitUpdate()}
 let last=performance.now();(function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;if(started&&!dead&&!busy&&!mapOpen)update(dt);rd.render(sc,cam);if(started&&!dead)uiFrame(dt)})(last);
 $('go').onclick=()=>{$('story').style.display='none';document.body.classList.add('playing');started=1;if(!mobile)rd.domElement.requestPointerLock();msg('เก็บไม้ในบ้านแล้วออกไปหาปืน!')};

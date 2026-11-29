@@ -9,8 +9,6 @@ for(let i=0;i<9;i++){const t=new Image();t.src=A.tree.src;t.className='mt';t.sty
 for(let i=0;i<6;i++){const z=new Image();z.src=A.zombie.src;z.className='mz';z.style.cssText=`height:${14+R()*10}vh;bottom:${R()*7}vh;animation-duration:${32+R()*28}s,${.7+R()*.4}s;animation-delay:${-R()*50}s,0s`;hz.appendChild(z)}
 $('play').onclick=()=>{$('mode').style.display='flex'};
 document.querySelectorAll('#mode [data-m]').forEach(b=>{if((b.dataset.m=='mobile')==('ontouchstart' in window))b.classList.add('rec');b.onclick=()=>{mobile=b.dataset.m=='mobile';document.body.classList.toggle('mobile',mobile);$('mode').style.display='none';$('menu').classList.add('out');setTimeout(()=>{$('menu').style.display='none';$('story').style.display='flex'},700)}});
-const mc=document.createElement('canvas');mc.id='mbg';$('menu').insertAdjacentElement('afterbegin',mc);const mx=mc.getContext('2d');let mt0=0;const mres=()=>{mc.width=Math.ceil(innerWidth/2);mc.height=Math.ceil(innerHeight/2)};mres();addEventListener('resize',mres);
-setInterval(()=>{if($('menu').style.display=='none'||typeof drawWorld!='function')return;mt0+=.066;try{drawWorld(mx,mc.width,mc.height,-800+(mt0*22)%1700,Math.sin(mt0*.07)*180,.5,Math.sin(mt0*.05)*.35,true)}catch(e){}},66);
 $('how').onclick=()=>$('howto').style.display='flex';$('hx').onclick=()=>$('howto').style.display='none';
 setInterval(()=>{if(R()<.5){$('menu').classList.add('fl');setTimeout(()=>$('menu').classList.remove('fl'),120)}},5000);
 })();

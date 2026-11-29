@@ -1,6 +1,6 @@
 // ===== ความหลากหลาย: ซอมบี้หลายแบบ / ชุดปฐมพยาบาล / ค่ายพัก / เสบียงตกจากฟ้า / ฝน / เป้าหมาย =====
 let kills=0,rainT=70+R()*50,rain=0,dropT=60,won=0;
-ITM.push(['med','ปฐมพยาบาล',TX.med.image.toDataURL()]);
+ITM.push(['med','ปฐมพยาบาล',A.med.src]);
 function mkZ(s,x,z){const r=R(),t=r<.15?'run':r<.25?'tank':'z',k=t=='tank'?1.45:t=='run'?.92:1,hp=t=='tank'?9:t=='run'?2:3;s.scale.set(2.4*TX.zombie.asp*k,2.4*k,1);return{s,x,z,hp,max:hp,aw:0,wt:0,ty:t,k,spd:t=='tank'?1.9:t=='run'?4.6:2.8}}
 // ค่ายพักตามชนบท + ของเก็บเพิ่ม
 const campMat=c=>new T.MeshLambertMaterial({color:c});
@@ -15,12 +15,12 @@ scatter('food',70,0,0,2600);scatter('ammo',45,0,0,2600);scatter('pistol',8,0,0,2
 document.body.insertAdjacentHTML('beforeend','<div id="rain"></div><div id="obj" class="gl"></div>');
 function win(){dead=1;document.exitPointerLock&&document.exitPointerLock();document.body.classList.remove('playing');const s=$('story');s.className='dead';s.style.display='flex';$('sb').innerHTML='<div class="skull" style="color:#5be36f">SURVIVED</div><h1>คุณรอดชีวิตครบ 7 วัน!</h1><p>เพื่อนที่รอด <b>'+SV.filter(o=>o.fr).length+'</b> คน · ฆ่าซอมบี้ <b>'+kills+'</b> ตัว</p><button onclick="location.reload()">เล่นอีกครั้ง</button>'}
 function airdrop(){let x,z;for(let i=0;i<30;i++){const a=R()*6.28,r=120+R()*220;x=cl(P.x+Math.cos(a)*r,-1300,1300);z=cl(P.z+Math.sin(a)*r,-1300,1300);if(free(x,z,8)&&!roadBand(x,z))break}
- box(x,z,2.2,2.2,1.6,campMat(0x2e5a3a));const p=new T.Mesh(new T.CylinderGeometry(.6,2.4,70,10),new T.MeshBasicMaterial({color:0xff4a3a,transparent:true,opacity:.4}));p.position.set(x,35,z);sc.add(p);setTimeout(()=>sc.remove(p),150000);
+ boxes.push({x1:x-1.2,z1:z-1.2,x2:x+1.2,z2:z+1.2,hide:1});{const cs=new T.Sprite(SM.crate);cs.center.set(.5,0);cs.scale.set(2.6*TX.crate.asp,2.6,1);cs.position.set(x,0,z);sc.add(cs)}const p=new T.Mesh(new T.CylinderGeometry(.6,2.4,70,10),new T.MeshBasicMaterial({color:0xff4a3a,transparent:true,opacity:.4}));p.position.set(x,35,z);sc.add(p);setTimeout(()=>sc.remove(p),150000);
  ['rifle','pistol','ammo','ammo','ammo','food','food','med','med'].forEach(t=>addItem(t,x+(R()-.5)*9,z+(R()-.5)*9));WP.x=x;WP.z=z;WP.on=1;msg('<i class="ic i-box"></i> เครื่องบินทิ้งเสบียง! ดูควันแดงและหมุดบนแผนที่')}
 function evUpdate(dt,night){zSnd(dt);rainT-=dt;if(rainT<=0){rain=!rain;rainT=rain?50+R()*40:90+R()*90;$('rain').style.opacity=rain?.6:0;if(rain)msg('<i class="ic i-rain"></i> ฝนเริ่มตก ทัศนวิสัยแย่ลง')}
  sc.fog.far+=((rain?330:780)-sc.fog.far)*Math.min(1,dt*.5);dropT-=dt;if(dropT<=0&&!night){dropT=150+R()*60;airdrop()}
- const day=1+Math.floor(tm/288);if(day>=8&&!won){won=1;win()}
- $('obj').innerHTML='<i class="ic i-target"></i> รอดให้ครบ 7 วัน · วันที่ <b>'+Math.min(day,7)+'</b>/7 · <i class="ic i-friend"></i> <b>'+SV.filter(o=>o.fr).length+'</b> · <i class="ic i-skull"></i> <b>'+kills+'</b>'}
+ const day=1+Math.floor(tm/288);if(day>=8&&!won)giveKey();
+ $('obj').innerHTML=won?OBJW:'<i class="ic i-target"></i> รอดให้ครบ 7 วัน · วันที่ <b>'+Math.min(day,7)+'</b>/7 · <i class="ic i-friend"></i> <b>'+SV.filter(o=>o.fr).length+'</b> · <i class="ic i-skull"></i> <b>'+kills+'</b>'}
 // ===== ปุ่มมือถือแบบจอยสติ๊ก / สลับปืน / ปุ่มใช้ / เป้าเล็ง / คนในหมู่บ้านเล็ก =====
 document.body.insertAdjacentHTML('beforeend','<div id="xa"></div>');
 once.KeyX=()=>{const o=P.gun=='rifle'?'pistol':'rifle';if(P.have[o])equip(o)};

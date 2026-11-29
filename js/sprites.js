@@ -15,5 +15,7 @@ food:imgTex('food'),
 wood:imgTex('wood')
 };
 const SM={};['zombie','tree','pistol','rifle','ammo','food','wood'].forEach(k=>SM[k]=new THREE.SpriteMaterial({map:TX[k],fog:true,alphaTest:.4}));
-TX.med=tex(12,12,x=>{px(x,'#fff',1,2,10,9);px(x,'#ccc',1,2,10,1);px(x,'#d22',5,3,2,7);px(x,'#d22',3,5,6,2);px(x,'#888',4,0,4,2)});TX.med.asp=1;SM.med=new THREE.SpriteMaterial({map:TX.med,fog:true,alphaTest:.4});
+TX.med=imgTex('med');SM.med=new THREE.SpriteMaterial({map:TX.med,fog:true,alphaTest:.4});
 TX.zombie_hit=imgTex('zombie_hit');SM.zombie_hit=new THREE.SpriteMaterial({map:TX.zombie_hit,fog:true,alphaTest:.4});
+TX.crate=imgTex('crate');SM.crate=new THREE.SpriteMaterial({map:TX.crate,fog:true,alphaTest:.4});
+TX.zdead=imgTex('zdead');SM.zdead=new THREE.SpriteMaterial({map:TX.zdead,fog:true,alphaTest:.4});

@@ -49,9 +49,9 @@ body:not(.playing) #hud,body:not(.playing) #radar,body:not(.playing) #prompt,bod
 #cockpit.wiring .hands{display:none}
 
 /* ---------- guns ---------- */
-#gun{position:fixed;right:0;bottom:0;width:min(80vw,640px);height:50vh;background-position:right bottom;background-size:contain;background-repeat:no-repeat;transition:transform .08s;pointer-events:none;z-index:2}
+#gun{position:fixed;right:0;bottom:0;width:calc(min(80vw,640px)*var(--gk,1));height:calc(50vh*var(--gk,1));background-position:right bottom;background-size:contain;background-repeat:no-repeat;transition:transform .08s;pointer-events:none;z-index:2}
 #gun.k{transform:translateY(14px) rotate(-2deg)}
-#gun.a{right:auto;left:50%;width:min(60vw,420px);height:62vh;background-position:center bottom;transform:translateX(-50%)}
+#gun.a{right:auto;left:50%;width:calc(min(60vw,420px)*var(--gk,1));height:calc(62vh*var(--gk,1));background-position:center bottom;transform:translateX(-50%)}
 #gun.a.k{transform:translateX(-50%) translateY(14px)}
 
 /* ---------- full map ---------- */
@@ -237,3 +237,33 @@ body:not(.playing) #hud,body:not(.playing) #radar,body:not(.playing) #prompt,bod
 #touch #btns button{position:absolute;width:46px;height:46px;min-width:0;padding:0;border-radius:50%;font-size:20px;opacity:.82}
 #touch #btns .big{width:76px;height:76px;right:10px;bottom:10px;font-size:32px;background:radial-gradient(#c0262cdd,#6d0b10dd)}
 #btns [data-k=Mouse2]{right:96px;bottom:16px}#btns [data-k=KeyR]{right:104px;bottom:70px}#btns [data-k=Space]{right:54px;bottom:96px}#btns [data-k=KeyF]{right:8px;bottom:100px}
+.i-plane{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E")}
+body.cine #hud,body.cine #radar,body.cine #gun,body.cine #tags,body.cine #obj,body.cine #wbar,body.cine #touch,body.cine #hint,body.cine #xh,body.cine #xa,body.cine #rain,body.cine #cockpit,body.cine #prompt,body.cine #hurt,body.cine #wpd,body.cine #ammo,body.cine #mapx,body.cine #bag{display:none!important}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40}
+#lbt,#lbb{position:fixed;left:0;right:0;height:0;background:#000;z-index:39;transition:height 1.5s;pointer-events:none}#lbt{top:0}#lbb{bottom:0}
+body.cine #lbt,body.cine #lbb{height:11vh}
+#cap{position:fixed;left:0;right:0;bottom:14vh;text-align:center;font:600 clamp(18px,3vw,30px) Kanit;color:#fff;text-shadow:0 2px 12px #000;opacity:0;transition:opacity 1s;z-index:41;pointer-events:none;padding:0 16px}
+#skipc{display:none;position:fixed;right:16px;bottom:16px;z-index:45;padding:8px 18px;border-radius:20px;border:1px solid #ffffff66;background:#0008;color:#fff;font:500 14px Kanit;cursor:pointer}
+#endc{display:none;position:fixed;inset:0;z-index:50;background:radial-gradient(#10131c,#000);flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:20px;color:#fff}
+#endc .big{font:400 clamp(54px,12vw,120px) Creepster,Kanit;color:#5be36f;text-shadow:0 0 40px #5be36f88}#endc h1{margin:0;font:600 clamp(20px,4vw,34px) Kanit}#endc p{color:#9ab;font-size:16px}
+#endc button{margin-top:14px;padding:12px 30px;font:600 18px Kanit;color:#fff;background:linear-gradient(#b3191f,#6d0b10);border:2px solid #ff6b6b88;border-radius:10px;cursor:pointer}
+.i-gamepad{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M7 6h10a5 5 0 0 1 5 5v3a3.5 3.5 0 0 1-6 2.5L14.5 15h-5L8 16.5A3.5 3.5 0 0 1 2 14v-3a5 5 0 0 1 5-5zm1 3v1.5H6.5V12H8v1.5h1.5V12H11v-1.5H9.5V9zm7.5.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm2.5 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z'/%3E%3C/svg%3E")}
+#cockpit{display:none!important}
+#menu{background:radial-gradient(#0000 35%,#000b 100%)!important}#menu:after{background:linear-gradient(#050810bb,#05081033 40%,#050810cc)!important}
+#mfade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5}
+#dash{display:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);align-items:center;gap:16px;padding:8px 20px;border-radius:14px;background:linear-gradient(#10131cdd,#0a0c13dd);border:1px solid #ffffff2a;box-shadow:0 4px 20px #000a;z-index:3;pointer-events:none}
+#dash .dg{text-align:center;line-height:1}#dash b{font:700 34px Kanit;color:#ffd21f}#dash small{display:block;font-size:11px;color:#9ab}
+#dgr{font:700 26px Kanit;color:#fff;width:34px;text-align:center}#dash .df{width:90px;height:10px;background:#000a;border:1px solid #fff3;border-radius:6px;overflow:hidden}#dash .df i{display:block;height:100%;background:linear-gradient(90deg,#c26a12,#ffb347)}
+body.incar #wbar{display:none}
+.mobile #gun{right:calc(210px + 3vw);width:calc(min(46vw,380px)*var(--gk,1));height:calc(34vh*var(--gk,1))}
+.mobile #gun.a{width:calc(min(36vw,290px)*var(--gk,1));height:calc(38vh*var(--gk,1));bottom:-5vh;opacity:.88}
+
+/* ===== UI เล็กลง + ภาพเล็งเล็กลง ===== */
+#hud{right:auto!important;width:calc((100vw - 16px)/.8);transform:scale(.8);transform-origin:0 0}
+#radar{transform:scale(.8);transform-origin:0 100%}.mobile #radar{transform-origin:100% 0}
+#wbar{transform:translateX(-50%) scale(.8);transform-origin:50% 100%}.mobile #wbar{transform:translateX(-50%) scale(.7);transform-origin:50% 0}
+#obj{transform:translateX(-50%) scale(.85);transform-origin:50% 0}#dash{transform:translateX(-50%) scale(.85);transform-origin:50% 100%}
+#gun{width:calc(min(64vw,500px)*var(--gk,1));height:calc(40vh*var(--gk,1))}
+#gun.a{width:calc(min(30vw,230px)*var(--gk,1));height:calc(32vh*var(--gk,1))}
+.mobile #gun{width:calc(min(38vw,310px)*var(--gk,1));height:calc(28vh*var(--gk,1))}
+.mobile #gun.a{width:calc(min(24vw,180px)*var(--gk,1));height:calc(24vh*var(--gk,1));bottom:-3vh;opacity:.88}

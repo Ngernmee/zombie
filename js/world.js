@@ -2,7 +2,7 @@
 const WF=[],OV=[],NAMES=[['ทะเลตะวันออก',1210,-250],['ทะเลใต้',-300,1260],['เทือกเขาเหนือ',-250,-1290],['เทือกเขาตะวันตก',-1300,-120],['แม่น้ำ',-560,-450],['ท่าเรือ',960,-40],['เขตอุตสาหกรรม',830,290],['ทะเลสาบ',-850,300]];
 const SH=[],SK=[];for(let i=0;i<6;i++){const a=new Audio('assets/audio/shot.mp3');a.preload='auto';a.volume=.75;SH.push(a);const k=new Audio('assets/audio/ak_shoot.mp3');k.preload='auto';k.volume=.85;SK.push(k)}let shi=0;
 function shotSnd(rifle){try{const a=(rifle?SK:SH)[shi++%6];a.currentTime=0;a.play().catch(()=>{})}catch(e){}}
-function roadBand(x,z){return Math.abs(x)<14||(Math.abs(z)<14&&x<990)}
+function roadBand(x,z){return Math.abs(x)<14||(Math.abs(z)<14&&x<990)||(Math.abs(x+700)<430&&Math.abs(z+950)<150)}
 function hgt(x,z){let h=0;for(const o of OV){const u=o.a?x-o.x:z-o.z,v=o.a?z-o.z:x-o.x;if(Math.abs(v)<1.9){const a=Math.abs(u);if(a<=12)h=Math.max(h,5.8);else if(a<=24)h=Math.max(h,5.8*(24-a)/12)}}return h}
 function drawWF(x){for(const f of WF){x.fillStyle=f.c;if(f.r){x.beginPath();x.arc(f.x,f.z,f.r,0,7);x.fill()}else x.fillRect(f.x1,f.z1,f.x2-f.x1,f.z2-f.z1)}}
 function buildWorld(){
@@ -63,9 +63,12 @@ function buildWorld(){
  for(let i=0;i<80;){const x=(R()-.5)*2700,z=(R()-.5)*2400,r=1+R()*3;if(!okp(x,z,r))continue;const m=new T.Mesh(new T.DodecahedronGeometry(r,0),new T.MeshLambertMaterial({color:0x8a8d92}));m.position.set(x,r*.5,z);m.rotation.set(R(),R(),R());sc.add(m);if(r>2)solid(x,z,r*1.4,r*1.4);i++}
  for(let i=0;i<240;){const x=(R()-.5)*2700,z=(R()-.5)*2400;if(!okp(x,z,2))continue;const s=new T.Sprite(SM.tree),h=1.6+R()*1.4;s.center.set(.5,0);s.scale.set(h*TX.tree.asp,h,1);s.position.set(x,0,z);sc.add(s);i++}
  buildExtra();}
-function worldItems(){HAM.forEach(h=>{if(R()<.7)scatter('food',2,h.x,h.z,60);scatter('ammo',2,h.x,h.z,60);if(R()<.4)scatter('med',1,h.x,h.z,60)});scatter('pistol',3,830,300,200);scatter('rifle',3,830,300,200);scatter('ammo',8,830,300,200);scatter('food',6,830,300,200);scatter('wood',3,830,300,200)}
+function worldItems(){scatter('rifle',2,-640,-870,140);scatter('pistol',3,-640,-870,140);scatter('ammo',6,-640,-870,140);scatter('med',3,-640,-870,140);scatter('food',3,-640,-870,140);HAM.forEach(h=>{if(R()<.7)scatter('food',2,h.x,h.z,60);scatter('ammo',2,h.x,h.z,60);if(R()<.4)scatter('med',1,h.x,h.z,60)});scatter('pistol',3,830,300,200);scatter('rifle',3,830,300,200);scatter('ammo',8,830,300,200);scatter('food',6,830,300,200);scatter('wood',3,830,300,200)}
 // ===== ปั๊มน้ำมันสไตล์ปั๊มจริง (หลังคาขาว-น้ำเงินแถบแดง เสาขาว ตู้จ่ายน้ำมัน ร้านสะดวกซื้อ) =====
 const HAM=[],STN=[];
+function pumpTex(){const c=document.createElement('canvas');c.width=256;c.height=160;const x=c.getContext('2d');x.fillStyle='#050a0e';x.fillRect(0,0,256,160);x.fillStyle='#0b1a12';x.fillRect(10,10,236,140);
+ x.fillStyle='#3dff8a';x.font='bold 22px monospace';x.fillText('GASOHOL 95',20,38);x.font='bold 66px monospace';x.fillText('38.50',20,100);x.font='bold 20px monospace';x.fillText('THB / LITRE',20,134);
+ x.fillStyle='#ffd23d';x.font='bold 18px monospace';x.fillText('0.00 L',170,134);return new T.CanvasTexture(c)}
 function station(x,z,r){const rot=r?PI/2:0,c=Math.cos(rot),s=Math.sin(rot);STN.push([x,z]);
  const W2=(lx,lz)=>[x+lx*c-lz*s,z+lx*s+lz*c],M=(col,em)=>new T.MeshLambertMaterial({color:col,emissive:em||0});
  const bx=(lx,lz,w,h,d,y,col,sol,em)=>{const p=W2(lx,lz),m=new T.Mesh(new T.BoxGeometry(w,h,d),M(col,em));m.position.set(p[0],y,p[1]);m.rotation.y=-rot;sc.add(m);if(sol){const a=r?d:w,b=r?w:d;boxes.push({x1:p[0]-a/2,z1:p[1]-b/2,x2:p[0]+a/2,z2:p[1]+b/2,hide:1})}return m};
@@ -73,7 +76,16 @@ function station(x,z,r){const rot=r?PI/2:0,c=Math.cos(rot),s=Math.sin(rot);STN.p
  bx(0,0,40,30,.08,.04,0x8d9096);bx(0,0,30,18,.5,6.4,0xf2f4f7);
  [-9,9].forEach(k=>{bx(0,k,30.4,.6,1.7,6.9,BL);bx(0,k*1.03,30.6,.2,.35,7.3,RD)});[-15.2,15.2].forEach(k=>{bx(k,0,.6,18.4,1.7,6.9,BL);bx(k*1.01,0,.2,18.6,.35,7.3,RD)});
  [-4,4].forEach(lz=>{bx(0,lz,26,2.2,.25,.12,0xb9bcc2);[-9,0,9].forEach(lx=>{bx(lx,lz,1.2,1.2,2.2,1.1,BL,1);const p=W2(lx,lz),m=new T.Mesh(new T.CylinderGeometry(.55,.55,4.1,12),M(0xf6f7f9));m.position.set(p[0],4.25,p[1]);sc.add(m)});
-  [-5,5].forEach(lx=>{bx(lx,lz,1,1.9,.7,.95,0x13338f,1);bx(lx,lz+(lz>0?-.4:.4),.55,.4,.06,1.4,0xffffff,0,0x3dff8a);bx(lx,lz,1.04,.25,.74,1.9,RD);const p=W2(lx,lz);pumps.push({x:p[0],z:p[1]})})});
+  [-5,5].forEach(lx=>{const GR=0x2b2e35;
+    bx(lx,lz,1.3,.22,1,.11,0x70747c);bx(lx,lz,1.1,.14,.86,.29,0x3a3d45);
+    bx(lx,lz,1,1.3,.7,.9,BL,1);bx(lx,lz,1.02,1,.72,1.93,0xf3f5f8);bx(lx,lz,1.07,.13,.77,1.47,RD);bx(lx,lz,1.1,.1,.8,2.45,BL);bx(lx,lz,1.12,.04,.82,2.51,RD);
+    bx(lx,lz,.8,.05,.5,2.57,0xffffff,0,0xffffff);
+    [-1,1].forEach(f=>{const dz=lz+f*.37,sm=new T.Mesh(new T.PlaneGeometry(.72,.46),new T.MeshBasicMaterial({map:pumpTex()})),p=W2(lx,dz);sm.position.set(p[0],1.98,p[1]+0);sm.rotation.y=-rot+(f<0?PI:0);sc.add(sm);
+     bx(lx,dz-f*.01,.78,.52,.03,1.98,GR);bx(lx,dz,.5,.3,.05,1.28,GR);bx(lx-.13,dz+f*.03,.12,.07,.03,1.3,0x9aa0aa);bx(lx+.13,dz+f*.03,.12,.07,.03,1.3,0x2fd06a,0,0x0a5a24);bx(lx,dz,.34,.34,.03,1.62,0xd8202a,0,0x500808);bx(lx,dz+f*.02,.2,.2,.04,1.62,0xffffff)});
+    [-1,1].forEach(f=>{bx(lx+f*.58,lz,.14,.55,.3,1.15,GR);bx(lx+f*.62,lz,.08,.34,.12,1.28,0x111317);bx(lx+f*.62,lz,.1,.1,.2,1.1,0x3dff8a,0,0x0c6a30);
+     const p=W2(lx+f*.6,lz),h=new T.Mesh(new T.TorusGeometry(.32,.03,6,16,PI),M(0x15171b));h.position.set(p[0],1.05,p[1]);h.rotation.set(0,-rot,PI);sc.add(h)});
+    [-1,1].forEach(f=>bx(lx+f*.75,lz+(lz>0?1.1:-1.1),.18,.9,.18,.45,0xf2c200,1));
+    const p=W2(lx,lz);pumps.push({x:p[0],z:p[1]})})});
  for(let i=0;i<8;i++){const p=W2(-10.5+i%4*7,i<4?-3.5:3.5),m=new T.Mesh(new T.CylinderGeometry(.5,.5,.08,10),new T.MeshBasicMaterial({color:0xfff6d8}));m.position.set(p[0],6.1,p[1]);sc.add(m)}
  bx(0,-17,12,7,4.5,2.25,0xf4f4f6,1);bx(0,-17,12.6,7.6,.6,4.7,BL);bx(0,-13.4,10,.1,2.2,2.1,0x8ec8ff,0,0x20405a);bx(0,-13.3,10.4,.1,.3,3.5,RD,0,0x600808);
  bx(-19,10,.5,.5,12,6,0x888b92);bx(-19,10,3.4,.3,2.2,11.5,BL,0,0x0a2a7a);bx(-19,10.2,3.4,.3,.5,12.5,RD,0,0x801010)}
@@ -95,13 +107,34 @@ function buildExtra(){
  for(let h=0,n=0;n<11&&h<400;h++){const x=(R()-.5)*2500,z=(R()-.5)*2300;if(!okp(x,z,6))continue;n++;
   if(n%2){bx2(x,22,z,1.2,44,1.2,0xb8bcc4);[8,20,32].forEach(y=>bx2(x,y,z,8-y*.12,.3,.3,0xb8bcc4));bx2(x,44.5,z,1,1,1,0xff2020,1);boxes.push({x1:x-1.5,z1:z-1.5,x2:x+1.5,z2:z+1.5,hide:1})}
   else{[[-2.2,-2.2],[2.2,-2.2],[-2.2,2.2],[2.2,2.2]].forEach(o=>bx2(x+o[0],7,z+o[1],.5,14,.5,0x777b82));const t=new T.Mesh(new T.CylinderGeometry(4,4,5,14),Mt(0x9fb4c7));t.position.set(x,16.5,z);sc.add(t);boxes.push({x1:x-3,z1:z-3,x2:x+3,z2:z+3,hide:1})}
-  WF.push({c:'#ff6b6b',x,z,r:6})}}
+  WF.push({c:'#ff6b6b',x,z,r:6})}buildAirport();}
 // ===== โมเดลรถ =====
-function buildCarModel(g){g.clear();const m=(c,e)=>new T.MeshLambertMaterial({color:c,emissive:e||0}),a=(x,y,z,w,h,d,c,e,rx)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m(c,e));o.position.set(x,y,z);if(rx)o.rotation.x=rx;g.add(o)};
- const B=0xb3121b,D=0x14161a,GL=0x16293d;
- a(0,.3,0,2,.1,4.2,0x050505);a(0,.62,0,2.1,.55,4.5,B);a(0,.98,-1.55,1.92,.12,1.4,B,0,.07);a(0,.98,1.55,1.92,.14,1.1,B,0,-.07);
- a(0,1.2,.35,1.86,.5,2.1,B);a(0,1.5,.4,1.72,.1,1.45,0x8f0e16);
- a(0,1.27,-.78,1.74,.06,1.05,GL,0x08131f,.85);a(0,1.27,1.5,1.74,.06,.95,GL,0x08131f,-.85);[-1,1].forEach(s=>{a(s*.94,1.26,.4,.04,.34,1.55,GL,0x08131f);a(s*1.06,.62,-.4,.03,.55,.03,D);a(s*1.06,.62,.9,.03,.55,.03,D);a(s*1.07,.42,.1,.06,.16,2.5,D);a(s*1.08,1.12,-.4,.2,.14,.3,B)});
- a(0,.46,-2.3,2.2,.3,.3,D);a(0,.46,2.3,2.2,.3,.3,D);a(0,.68,-2.27,1.05,.22,.05,D);[-1,1].forEach(s=>{a(s*.72,.74,-2.27,.42,.18,.08,0xfff2b0,0xfff2b0);a(s*.72,.74,2.27,.5,.14,.08,0xff2020,0xc00000);a(s*.72,.3,2.45,.14,.14,.4,0x777)});a(0,.5,2.3,.5,.18,.03,0xf2f2f2);
- const w=new T.CylinderGeometry(.42,.42,.32,18),rm=new T.CylinderGeometry(.26,.26,.34,6),hb=new T.CylinderGeometry(.08,.08,.36,8);
- [[-1.05,-1.45],[1.05,-1.45],[-1.05,1.45],[1.05,1.45]].forEach(p=>{[[w,m(0x0e0e0f)],[rm,m(0xc9ccd4,0x333640)],[hb,m(0x222)]].forEach(q=>{const o=new T.Mesh(q[0],q[1]);o.rotation.z=PI/2;o.position.set(p[0],.42,p[1]);g.add(o)})})}
+function buildCarModel(g){g.clear();const m=(c,e)=>new T.MeshLambertMaterial({color:c,emissive:e||0}),a=(x,y,z,w,h,d,c,e)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m(c,e));o.position.set(x,y,z);g.add(o)};
+ const B=0xb3121b,D=0x14161a,GL=0x2a4a66;
+ a(0,.3,0,2,.1,4.2,0x050505);a(0,.62,0,2.1,.55,4.5,B);a(0,.95,-1.55,1.9,.1,1.3,B);a(0,.95,1.6,1.9,.12,1,B);
+ a(0,1.22,.3,1.7,.52,1.9,GL,0x0b1826);[[-.86,-.62],[.86,-.62],[-.86,1.22],[.86,1.22]].forEach(p=>a(p[0],1.22,p[1],.12,.54,.12,B));a(0,1.5,.3,1.9,.1,2.1,0x8f0e16);
+ [-1,1].forEach(s=>{a(s*1.07,.62,-.4,.03,.55,.03,D);a(s*1.07,.62,.9,.03,.55,.03,D);a(s*1.08,.42,.1,.06,.16,2.5,D);a(s*1.1,1.1,-.4,.2,.14,.3,B);a(s*.72,.74,-2.27,.42,.18,.08,0xfff2b0,0xfff2b0);a(s*.72,.74,2.27,.5,.14,.08,0xff2020,0xc00000)});
+ a(0,.46,-2.3,2.2,.3,.3,D);a(0,.46,2.3,2.2,.3,.3,D);a(0,.68,-2.27,1.05,.22,.05,D);a(0,.5,2.3,.5,.18,.03,0xf2f2f2);
+ const wh=new T.CylinderGeometry(.42,.42,.32,18),rm=new T.CylinderGeometry(.26,.26,.34,6),hb=new T.CylinderGeometry(.08,.08,.36,8);
+ [[-1.05,-1.45],[1.05,-1.45],[-1.05,1.45],[1.05,1.45]].forEach(p=>{[[wh,m(0x0e0e0f)],[rm,m(0xc9ccd4,0x333640)],[hb,m(0x222)]].forEach(q=>{const o=new T.Mesh(q[0],q[1]);o.rotation.z=PI/2;o.position.set(p[0],.42,p[1]);g.add(o)})})}
+// ===== เครื่องบินเจ็ท + สนามบิน =====
+let JETG=null;const JET={x:-740,z:-900,r:28};
+function buildJet(){const g=new T.Group(),M=(c,e)=>new T.MeshLambertMaterial({color:c,emissive:e||0}),WH=M(0xf3f5f8),GR=M(0x8b9098),BL=M(0x1d4ec2),DK=M(0x1b2a3a,0x0a1626),OR=new T.MeshBasicMaterial({color:0xff9a3a});
+ const ad=(geo,mat,x,y,z,rx,ry,rz)=>{const o=new T.Mesh(geo,mat);o.position.set(x,y,z);if(rx)o.rotation.x=rx;if(ry)o.rotation.y=ry;if(rz)o.rotation.z=rz;g.add(o);return o};
+ ad(new T.CylinderGeometry(2.3,2.3,30,16),WH,0,4.2,0,0,0,PI/2);ad(new T.ConeGeometry(2.3,8,16),WH,19,4.2,0,0,0,-PI/2);ad(new T.ConeGeometry(2.3,12,16),WH,-21,4.4,0,0,0,PI/2);
+ [-1,1].forEach(s=>{ad(new T.BoxGeometry(9,.45,17),WH,-2,3.4,s*9.5,0,-s*.5);ad(new T.CylinderGeometry(1,1,5,12),GR,1,2.3,s*7.5,0,0,PI/2);ad(new T.CylinderGeometry(.95,.95,.2,12),M(0x050505),3.6,2.3,s*7.5,0,0,PI/2);ad(new T.CylinderGeometry(.8,.8,.2,12),OR,-1.6,2.3,s*7.5,0,0,PI/2);
+  ad(new T.BoxGeometry(5,.35,9),WH,-23,5.4,s*4.5,0,-s*.45);ad(new T.BoxGeometry(20,.55,.08),DK,1,4.9,s*2.31);ad(new T.BoxGeometry(26,.4,.08),BL,-2,3.7,s*2.32);ad(new T.BoxGeometry(6,.5,.08),BL,-2,3.4,s*9.5*.9)});
+ ad(new T.BoxGeometry(8,10,.7),WH,-21,9.5,0,0,0,.45);ad(new T.BoxGeometry(4,5,.75),BL,-22.5,11.5,0,0,0,.45);ad(new T.BoxGeometry(3,.9,3.4),DK,16.5,5.3,0);
+ const gr=new T.Group();[[14,0],[-3,1.8],[-3,-1.8]].forEach(p=>{const w=new T.Mesh(new T.CylinderGeometry(.55,.55,.5,12),M(0x111111));w.rotation.x=PI/2;w.position.set(p[0],.6,p[1]);gr.add(w);const s=new T.Mesh(new T.BoxGeometry(.2,1.8,.2),GR);s.position.set(p[0],1.5,p[1]);gr.add(s)});g.add(gr);g.userData.gear=gr;return g}
+function buildAirport(){const ax=-700,az=-950,M=(c,e)=>new T.MeshLambertMaterial({color:c,emissive:e||0}),dm=new T.Object3D();
+ const pl=(a,b,c,d,y,col)=>{const m=new T.Mesh(new T.PlaneGeometry(c-a,d-b),M(col));m.rotation.x=-PI/2;m.position.set((a+c)/2,y,(b+d)/2);sc.add(m)};
+ const bx=(x,y,z,w,h,d,col,sol,em)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),M(col,em));m.position.set(x,y,z);sc.add(m);if(sol)boxes.push({x1:x-w/2,z1:z-d/2,x2:x+w/2,z2:z+d/2,hide:1})};
+ pl(-900,-940,-540,-840,.044,0x55585e);pl(-1075,-1000,-325,-960,.045,0x2b2c30);pl(-766,-962,-728,-940,.046,0x2b2c30);pl(-706,-900,-694,-640,.027,0x34353a);
+ const dash=[];for(let i=0;i<36;i++)dash.push([-1040+i*19.5,-980,12,.9]);for(let k=0;k<2;k++)for(let r=0;r<6;r++)dash.push([k?-345:-1055,-996+r*6.4,10,1.1]);
+ const D=new T.InstancedMesh(new T.BoxGeometry(1,.03,1),new T.MeshBasicMaterial({color:0xf4f4f4}),dash.length);dash.forEach((q,i)=>{dm.position.set(q[0],.07,q[1]);dm.scale.set(q[2],1,q[3]);dm.updateMatrix();D.setMatrixAt(i,dm.matrix)});D.frustumCulled=false;sc.add(D);
+ const L=[];for(let x=-1070;x<=-330;x+=24)[-1,1].forEach(s=>L.push([x,-980+s*19.6]));const LI=new T.InstancedMesh(new T.BoxGeometry(.7,.7,.7),new T.MeshBasicMaterial({color:0xffe9a0}),L.length);L.forEach((q,i)=>{dm.position.set(q[0],.4,q[1]);dm.scale.set(1,1,1);dm.updateMatrix();LI.setMatrixAt(i,dm.matrix)});LI.frustumCulled=false;sc.add(LI);
+ bx(-640,7,-860,90,14,26,0xe4e6ea,1);bx(-640,14.4,-860,94,.8,30,0x1d4ec2);bx(-640,6,-873.2,86,5,.2,0x7fb6e8,0,0x1b3b5c);bx(-640,6,-846.8,86,5,.2,0x7fb6e8,0,0x1b3b5c);
+ const tw=new T.Mesh(new T.CylinderGeometry(3.5,3.5,34,14),M(0xf2f2f2));tw.position.set(-560,17,-900);sc.add(tw);bx(-560,36,-900,12,6,12,0x9fc8e8,1,0x2a4a6a);bx(-560,39.5,-900,14,.8,14,0xc0392b);boxes.push({x1:-564,z1:-904,x2:-556,z2:-896,hide:1});
+ [[-860,-865],[-560,-850]].forEach(h=>{bx(h[0],8,h[1],50,16,40,0x8a9096,1);bx(h[0],16.4,h[1],52,1,42,0x5a6068);bx(h[0],6,h[1]+20.1,34,12,.2,0x2a2e34)});
+ JETG=buildJet();JETG.position.set(JET.x,0,JET.z);JETG.scale.set(1.1,1.1,1.1);sc.add(JETG);boxes.push({x1:JET.x-27,z1:JET.z-8,x2:JET.x+27,z2:JET.z+8,hide:1});
+ WF.push({c:'#9a9da3',x1:-900,z1:-940,x2:-540,z2:-840},{c:'#3a3c40',x1:-1075,z1:-1000,x2:-325,z2:-960},{c:'#3a3c40',x1:-766,z1:-962,x2:-728,z2:-940},{c:'#cfd3da',x1:-706,z1:-900,x2:-694,z2:-640},{c:'#e4e6ea',x1:-685,z1:-873,x2:-595,z2:-847},{c:'#4aa3ff',x:JET.x,z:JET.z,r:8});NAMES.push(['สนามบิน',ax,az-170])}
