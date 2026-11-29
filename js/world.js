@@ -66,29 +66,39 @@ function buildWorld(){
 function worldItems(){scatter('rifle',2,-640,-870,140);scatter('pistol',3,-640,-870,140);scatter('ammo',6,-640,-870,140);scatter('med',3,-640,-870,140);scatter('food',3,-640,-870,140);HAM.forEach(h=>{if(R()<.7)scatter('food',2,h.x,h.z,60);scatter('ammo',2,h.x,h.z,60);if(R()<.4)scatter('med',1,h.x,h.z,60)});scatter('pistol',3,830,300,200);scatter('rifle',3,830,300,200);scatter('ammo',8,830,300,200);scatter('food',6,830,300,200);scatter('wood',3,830,300,200)}
 // ===== ปั๊มน้ำมันสไตล์ปั๊มจริง (หลังคาขาว-น้ำเงินแถบแดง เสาขาว ตู้จ่ายน้ำมัน ร้านสะดวกซื้อ) =====
 const HAM=[],STN=[];
-function pumpTex(){const c=document.createElement('canvas');c.width=256;c.height=160;const x=c.getContext('2d');x.fillStyle='#050a0e';x.fillRect(0,0,256,160);x.fillStyle='#0b1a12';x.fillRect(10,10,236,140);
- x.fillStyle='#3dff8a';x.font='bold 22px monospace';x.fillText('GASOHOL 95',20,38);x.font='bold 66px monospace';x.fillText('38.50',20,100);x.font='bold 20px monospace';x.fillText('THB / LITRE',20,134);
- x.fillStyle='#ffd23d';x.font='bold 18px monospace';x.fillText('0.00 L',170,134);return new T.CanvasTexture(c)}
+let PTX=null;function pumpTex(){if(!PTX){const c=document.createElement('canvas');c.width=256;c.height=160;const x=c.getContext('2d');x.fillStyle='#050a0e';x.fillRect(0,0,256,160);x.fillStyle='#0b1a12';x.fillRect(10,10,236,140);x.fillStyle='#3dff8a';x.font='bold 22px monospace';x.fillText('GASOHOL 95',20,38);x.font='bold 66px monospace';x.fillText('38.50',20,100);x.font='bold 20px monospace';x.fillText('THB / LITRE',20,134);x.fillStyle='#ffd23d';x.font='bold 18px monospace';x.fillText('0.00 L',170,134);PTX=new T.CanvasTexture(c)}return PTX}
+let STX=null;function stationTex(){if(!STX)STX=tex(128,160,x=>{x.fillStyle='#1d4ec2';x.fillRect(0,0,128,160);x.fillStyle='#d8202a';x.fillRect(0,0,128,34);x.fillStyle='#fff';x.font='bold 22px sans-serif';x.textAlign='center';x.fillText('ULTRA',64,25);x.fillStyle='#0b2a7a';x.fillRect(8,42,112,106);
+ [['95','38.45'],['91','37.95'],['E20','36.80'],['DIESEL','33.99']].forEach((q,i)=>{x.fillStyle='#fff';x.font='bold 14px sans-serif';x.textAlign='left';x.fillText(q[0],14,66+i*26);x.fillStyle='#ffd21f';x.font='bold 18px monospace';x.textAlign='right';x.fillText(q[1],114,66+i*26)});x.fillStyle='#fff';x.font='bold 11px sans-serif';x.textAlign='center';x.fillText('24 HR',64,156)});return STX}
+function mergeBoxes(items,basic){const pos=[],nor=[],col=[],idx=[];let off=0;const m=new T.Matrix4(),m2=new T.Matrix4(),cl=new T.Color();
+ items.forEach(it=>{const g=it.g;m.makeRotationY(it.ry||0);if(it.rz){m2.makeRotationZ(it.rz);m.multiply(m2)}m.setPosition(it.x,it.y,it.z);g.applyMatrix4(m);cl.set(it.c);const p=g.attributes.position.array,n=g.attributes.normal.array,ix=g.index.array;
+  for(let i=0;i<p.length;i+=3){pos.push(p[i],p[i+1],p[i+2]);nor.push(n[i],n[i+1],n[i+2]);col.push(cl.r,cl.g,cl.b)}for(let i=0;i<ix.length;i++)idx.push(ix[i]+off);off+=p.length/3;g.dispose()});
+ const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(pos,3));G.setAttribute('normal',new T.Float32BufferAttribute(nor,3));G.setAttribute('color',new T.Float32BufferAttribute(col,3));G.setIndex(idx);
+ return new T.Mesh(G,basic?new T.MeshBasicMaterial({vertexColors:true}):new T.MeshLambertMaterial({vertexColors:true}))}
 function station(x,z,r){const rot=r?PI/2:0,c=Math.cos(rot),s=Math.sin(rot);STN.push([x,z]);
- const W2=(lx,lz)=>[x+lx*c-lz*s,z+lx*s+lz*c],M=(col,em)=>new T.MeshLambertMaterial({color:col,emissive:em||0});
- const bx=(lx,lz,w,h,d,y,col,sol,em)=>{const p=W2(lx,lz),m=new T.Mesh(new T.BoxGeometry(w,h,d),M(col,em));m.position.set(p[0],y,p[1]);m.rotation.y=-rot;sc.add(m);if(sol){const a=r?d:w,b=r?w:d;boxes.push({x1:p[0]-a/2,z1:p[1]-b/2,x2:p[0]+a/2,z2:p[1]+b/2,hide:1})}return m};
- const BL=0x1d4ec2,RD=0xd8202a;
- bx(0,0,40,30,.08,.04,0x8d9096);bx(0,0,30,18,.5,6.4,0xf2f4f7);
- [-9,9].forEach(k=>{bx(0,k,30.4,.6,1.7,6.9,BL);bx(0,k*1.03,30.6,.2,.35,7.3,RD)});[-15.2,15.2].forEach(k=>{bx(k,0,.6,18.4,1.7,6.9,BL);bx(k*1.01,0,.2,18.6,.35,7.3,RD)});
- [-4,4].forEach(lz=>{bx(0,lz,26,2.2,.25,.12,0xb9bcc2);[-9,0,9].forEach(lx=>{bx(lx,lz,1.2,1.2,2.2,1.1,BL,1);const p=W2(lx,lz),m=new T.Mesh(new T.CylinderGeometry(.55,.55,4.1,12),M(0xf6f7f9));m.position.set(p[0],4.25,p[1]);sc.add(m)});
-  [-5,5].forEach(lx=>{const GR=0x2b2e35;
-    bx(lx,lz,1.3,.22,1,.11,0x70747c);bx(lx,lz,1.1,.14,.86,.29,0x3a3d45);
-    bx(lx,lz,1,1.3,.7,.9,BL,1);bx(lx,lz,1.02,1,.72,1.93,0xf3f5f8);bx(lx,lz,1.07,.13,.77,1.47,RD);bx(lx,lz,1.1,.1,.8,2.45,BL);bx(lx,lz,1.12,.04,.82,2.51,RD);
-    bx(lx,lz,.8,.05,.5,2.57,0xffffff,0,0xffffff);
-    [-1,1].forEach(f=>{const dz=lz+f*.37,sm=new T.Mesh(new T.PlaneGeometry(.72,.46),new T.MeshBasicMaterial({map:pumpTex()})),p=W2(lx,dz);sm.position.set(p[0],1.98,p[1]+0);sm.rotation.y=-rot+(f<0?PI:0);sc.add(sm);
-     bx(lx,dz-f*.01,.78,.52,.03,1.98,GR);bx(lx,dz,.5,.3,.05,1.28,GR);bx(lx-.13,dz+f*.03,.12,.07,.03,1.3,0x9aa0aa);bx(lx+.13,dz+f*.03,.12,.07,.03,1.3,0x2fd06a,0,0x0a5a24);bx(lx,dz,.34,.34,.03,1.62,0xd8202a,0,0x500808);bx(lx,dz+f*.02,.2,.2,.04,1.62,0xffffff)});
-    [-1,1].forEach(f=>{bx(lx+f*.58,lz,.14,.55,.3,1.15,GR);bx(lx+f*.62,lz,.08,.34,.12,1.28,0x111317);bx(lx+f*.62,lz,.1,.1,.2,1.1,0x3dff8a,0,0x0c6a30);
-     const p=W2(lx+f*.6,lz),h=new T.Mesh(new T.TorusGeometry(.32,.03,6,16,PI),M(0x15171b));h.position.set(p[0],1.05,p[1]);h.rotation.set(0,-rot,PI);sc.add(h)});
-    [-1,1].forEach(f=>bx(lx+f*.75,lz+(lz>0?1.1:-1.1),.18,.9,.18,.45,0xf2c200,1));
-    const p=W2(lx,lz);pumps.push({x:p[0],z:p[1]})})});
- for(let i=0;i<8;i++){const p=W2(-10.5+i%4*7,i<4?-3.5:3.5),m=new T.Mesh(new T.CylinderGeometry(.5,.5,.08,10),new T.MeshBasicMaterial({color:0xfff6d8}));m.position.set(p[0],6.1,p[1]);sc.add(m)}
- bx(0,-17,12,7,4.5,2.25,0xf4f4f6,1);bx(0,-17,12.6,7.6,.6,4.7,BL);bx(0,-13.4,10,.1,2.2,2.1,0x8ec8ff,0,0x20405a);bx(0,-13.3,10.4,.1,.3,3.5,RD,0,0x600808);
- bx(-19,10,.5,.5,12,6,0x888b92);bx(-19,10,3.4,.3,2.2,11.5,BL,0,0x0a2a7a);bx(-19,10.2,3.4,.3,.5,12.5,RD,0,0x801010)}
+ const W2=(lx,lz)=>[x+lx*c-lz*s,z+lx*s+lz*c],L=[],E=[],BL=0x1d4ec2,RD=0xd8202a,WH=0xf6f7f9,GR=0x2b2e35;
+ // ad(รายการ, ตำแหน่ง lx,lz, กว้าง w, สูง h, ลึก d, ความสูงศูนย์กลาง y, สี, ชน?)
+ const ad=(arr,lx,lz,w,h,d,y,col,sol)=>{const p=W2(lx,lz);arr.push({g:new T.BoxGeometry(w,h,d),x:p[0],y,z:p[1],ry:-rot,c:col});if(sol){const a=r?d:w,b=r?w:d;boxes.push({x1:p[0]-a/2,z1:p[1]-b/2,x2:p[0]+a/2,z2:p[1]+b/2,hide:1})}};
+ const cy=(lx,lz,rd,h,y,col)=>{const p=W2(lx,lz);L.push({g:new T.CylinderGeometry(rd,rd,h,12),x:p[0],y,z:p[1],ry:0,c:col})};
+ ad(L,0,0,40,.08,30,.04,0x8d9096);for(let lx=-12;lx<=12;lx+=4)ad(L,lx,-11.2,.2,.03,3.2,.06,0xffffff);
+ // หลังคา: แผ่นขาวบาง + ขอบฟาสเซียสีน้ำเงิน + แถบแดงเรืองแสง + แถบไฟ LED ใต้ขอบ
+ ad(L,0,0,30,.5,18,6.4,WH);
+ [-9,9].forEach(k=>{ad(L,0,k,30.4,1.7,.6,6.9,BL);ad(E,0,k*1.03,30.6,.3,.22,7.3,0xff3030);ad(E,0,k*.97,29.6,.1,.15,6.05,0xffffff)});
+ [-15.2,15.2].forEach(k=>{ad(L,k,0,.6,1.7,18.4,6.9,BL);ad(E,k*1.01,0,.22,.3,18.6,7.3,0xff3030)});
+ [-10,-5,0,5,10].forEach(lx=>[-4,4].forEach(lz=>ad(E,lx,lz,2.6,.06,1.1,6.12,0xfff6d8)));
+ [-4,4].forEach(lz=>{ad(L,0,lz,26,.25,2.2,.12,0xb9bcc2);ad(L,0,lz+(lz>0?1.15:-1.15),26,.18,.12,.2,RD);
+  [-9,0,9].forEach(lx=>{ad(L,lx,lz,1.2,2.2,1.2,1.1,BL,1);cy(lx,lz,.55,4.1,4.25,WH)});
+  [-13.6,13.6].forEach(lx=>{ad(L,lx,lz,.35,1,.35,.5,0xf2c200,1);ad(L,lx,lz,.37,.2,.37,.75,0x111)});
+  [-5,5].forEach(lx=>{
+   ad(L,lx,lz,1.3,.22,1,.11,0x70747c);ad(L,lx,lz,1.1,.14,.86,.29,0x3a3d45);ad(L,lx,lz,1,1.3,.7,.9,BL,1);ad(L,lx,lz,1.02,1,.72,1.93,0xf3f5f8);ad(L,lx,lz,1.07,.13,.77,1.47,RD);ad(L,lx,lz,1.1,.1,.8,2.45,BL);ad(L,lx,lz,1.12,.04,.82,2.51,RD);ad(E,lx,lz,.8,.05,.5,2.57,0xffffff);
+   [-1,1].forEach(f=>{const dz=lz+f*.37,p=W2(lx,dz+f*.012),sm=new T.Mesh(new T.PlaneGeometry(.72,.46),new T.MeshBasicMaterial({map:pumpTex()}));sm.position.set(p[0],1.98,p[1]);sm.rotation.y=-rot+(f<0?PI:0);sc.add(sm);
+    ad(L,lx,dz-f*.01,.78,.52,.03,1.98,GR);ad(L,lx,dz,.5,.3,.05,1.28,GR);ad(L,lx-.13,dz+f*.03,.12,.07,.03,1.3,0x9aa0aa);ad(E,lx+.13,dz+f*.03,.12,.07,.03,1.3,0x2fd06a);ad(E,lx,dz,.34,.34,.03,1.62,0xd8202a);ad(L,lx,dz+f*.02,.2,.2,.04,1.62,0xffffff)});
+   [-1,1].forEach(f=>{ad(L,lx+f*.58,lz,.14,.55,.3,1.15,GR);ad(L,lx+f*.62,lz,.08,.34,.12,1.28,0x111317);ad(E,lx+f*.62,lz,.1,.1,.2,1.1,0x3dff8a);const p=W2(lx+f*.6,lz);L.push({g:new T.TorusGeometry(.32,.03,6,16,PI),x:p[0],y:1.05,z:p[1],ry:-rot,rz:PI,c:0x15171b});ad(L,lx+f*.75,lz+(lz>0?1.1:-1.1),.18,.9,.18,.45,0xf2c200,1)});
+   const p=W2(lx,lz);pumps.push({x:p[0],z:p[1]})})});
+ // ร้านสะดวกซื้อ + หลังคากันสาดแดง + ถังขยะ/ตู้ลม
+ ad(L,0,-17,12,4.5,7,2.25,0xf4f4f6,1);ad(L,0,-17,12.6,.6,7.6,4.7,BL);ad(E,0,-13.4,10,2.2,.1,2.1,0x9fd4ff);ad(E,-4.6,-13.3,1.8,.5,.1,3.6,0xff3030);ad(L,0,-12.3,12,.25,2.2,3.9,RD);ad(L,7.5,-11.6,.7,1,.7,.5,0x2e7d4f);ad(L,-7.5,-11.6,.6,1.6,.6,.8,BL);
+ ad(L,-19,10,.7,13,.7,6.5,0x9a9ea6,1);ad(L,-19,10,3.8,4.8,.5,11,BL);
+ sc.add(mergeBoxes(L),mergeBoxes(E,true));
+ [[10.28,0],[9.72,PI]].forEach(a=>{const p=W2(-19,a[0]),m=new T.Mesh(new T.PlaneGeometry(3.4,4.3),new T.MeshBasicMaterial({map:stationTex()}));m.position.set(p[0],11,p[1]);m.rotation.y=-rot+a[1];sc.add(m)})}
 // ===== เพิ่มความหนาแน่นของโลก: ปั๊มหลายแห่ง ถนนชนบท หมู่บ้านเล็ก ชานเมือง เสาไฟ หอคอย =====
 function buildExtra(){
  const okp=(x,z,r)=>free(x,z,r+4)&&!roadBand(x,z)&&!(Math.abs(x)<300&&Math.abs(z)<300)&&Math.abs(z+450)>70&&x<940&&z<1040;
