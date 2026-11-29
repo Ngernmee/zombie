@@ -1,0 +1,107 @@
+// ===== โลกเพิ่มเติม: ทะเล แม่น้ำ สะพาน ภูเขา ทางด่วน สะพานลอย ท่าเรือ ฯลฯ + เสียงปืน =====
+const WF=[],OV=[],NAMES=[['ทะเลตะวันออก',1210,-250],['ทะเลใต้',-300,1260],['เทือกเขาเหนือ',-250,-1290],['เทือกเขาตะวันตก',-1300,-120],['แม่น้ำ',-560,-450],['ท่าเรือ',960,-40],['เขตอุตสาหกรรม',830,290],['ทะเลสาบ',-850,300]];
+const SH=[],SK=[];for(let i=0;i<6;i++){const a=new Audio('assets/audio/shot.mp3');a.preload='auto';a.volume=.75;SH.push(a);const k=new Audio('assets/audio/ak_shoot.mp3');k.preload='auto';k.volume=.85;SK.push(k)}let shi=0;
+function shotSnd(rifle){try{const a=(rifle?SK:SH)[shi++%6];a.currentTime=0;a.play().catch(()=>{})}catch(e){}}
+function roadBand(x,z){return Math.abs(x)<14||(Math.abs(z)<14&&x<990)}
+function hgt(x,z){let h=0;for(const o of OV){const u=o.a?x-o.x:z-o.z,v=o.a?z-o.z:x-o.x;if(Math.abs(v)<1.9){const a=Math.abs(u);if(a<=12)h=Math.max(h,5.8);else if(a<=24)h=Math.max(h,5.8*(24-a)/12)}}return h}
+function drawWF(x){for(const f of WF){x.fillStyle=f.c;if(f.r){x.beginPath();x.arc(f.x,f.z,f.r,0,7);x.fill()}else x.fillRect(f.x1,f.z1,f.x2-f.x1,f.z2-f.z1)}}
+function buildWorld(){
+ const wall=(a,b,c,d)=>boxes.push({x1:a,z1:b,x2:c,z2:d,hide:1}),solid=(x,z,w,d)=>wall(x-w/2,z-d/2,x+w/2,z+d/2);
+ const pl=(a,b,c,d,y,col,mat)=>{const m=new T.Mesh(new T.PlaneGeometry(c-a,d-b),mat||Mt(col));m.rotation.x=-PI/2;m.position.set((a+c)/2,y,(b+d)/2);sc.add(m);return m};
+ const bx=(x,y,z,w,h,d,col)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),Mt(col));m.position.set(x,y,z);sc.add(m);return m};
+ const cyl=(x,z,r,h,col,s)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,h,s||14),Mt(col));m.position.set(x,h/2,z);sc.add(m);return m};
+ const W=new T.MeshLambertMaterial({color:0x2f86d6,emissive:0x0b2a52}),F=(c,a,b,d,e)=>WF.push({c,x1:a,z1:b,x2:d,z2:e}),FC=(c,x,z,r)=>WF.push({c,x,z,r});
+ const mount=(x,z,r,h,col,snow)=>{const m=new T.Mesh(new T.ConeGeometry(r,h,6),new T.MeshLambertMaterial({color:col}));m.position.set(x,h/2,z);m.rotation.y=R()*3;sc.add(m);
+  if(snow){const hc=h*.32,c=new T.Mesh(new T.ConeGeometry(r*.32,hc,6),new T.MeshLambertMaterial({color:0xf2f5fa}));c.position.set(x,h-hc/2,z);c.rotation.y=m.rotation.y;sc.add(c)}};
+ const cab=(x1,y1,z1,x2,y2,z2)=>{const m=new T.Mesh(new T.BoxGeometry(.25,.25,Math.hypot(x2-x1,y2-y1,z2-z1)),Mt(0xd0d3da));m.position.set((x1+x2)/2,(y1+y2)/2,(z1+z2)/2);m.lookAt(x2,y2,z2);sc.add(m)};
+ pl(-3200,-3200,3200,3200,-.12,0x486b3a);
+ // ทะเล + ชายหาด
+ pl(955,-1400,1010,1110,.03,0xe8d9a4);pl(-1400,1055,955,1110,.03,0xe8d9a4);F('#efe2b3',955,-1400,1010,1110);F('#efe2b3',-1400,1055,955,1110);
+ pl(1010,-1700,1700,1700,.05,0,W);pl(-1700,1110,1010,1700,.05,0,W);F('#8ec5ea',1010,-1700,1700,1700);F('#8ec5ea',-1700,1110,1010,1700);
+ wall(1010,-1500,1500,-16);wall(1010,-2,1500,1500);wall(1195,-16,1500,-2);wall(-1500,1110,1010,1500);
+ // ทางด่วน เหนือ-ใต้ / ตะวันออก-ตะวันตก
+ pl(-7,-1400,7,1110,.025,0x2b2b30);pl(-1400,-7,985,7,.026,0x2b2b30);F('#cfd3da',-7,-1400,7,1110);F('#cfd3da',-1400,-7,985,7);
+ pl(-.25,-1400,.25,1110,.04,0xf2c200);pl(-1400,-.25,985,.25,.041,0xf2c200);
+ // แม่น้ำ + สะพาน
+ pl(-1400,-475,1010,-425,.06,0,W);pl(-1400,-483,1010,-417,.035,0xcdbb86);F('#d8c892',-1400,-483,1010,-417);F('#8ec5ea',-1400,-475,1010,-425);
+ const gaps=[[-708,-692],[-10,10],[412,428]];let sx=-1400;gaps.forEach(g=>{wall(sx,-470,g[0],-430);sx=g[1]});wall(sx,-470,1010,-430);
+ [[-700,16],[0,20],[420,16]].forEach(([cx,gp])=>{bx(cx,.15,-450,gp,.3,80,0x35353b);bx(cx,.32,-450,.5,.05,80,0xf2c200);
+  [-1,1].forEach(s=>{boxes.push({x1:cx+s*(gp/2-.2)-.2,z1:-490,x2:cx+s*(gp/2-.2)+.2,z2:-410,m:bx(cx+s*(gp/2-.2),.85,-450,.4,1.1,80,0xb0b4bb)})});
+  F('#e9ebf0',cx-gp/2,-490,cx+gp/2,-410);if(cx){pl(cx-6,-640,cx+6,-290,.027,0x35353b);F('#cfd3da',cx-6,-640,cx+6,-290)}});
+ [-1,1].forEach(s=>{bx(s*13,14,-450,2,28,2,0xb8bcc4);solid(s*13,-450,3,3);[-490,-475,-460,-440,-425,-410].forEach(z=>cab(s*13,28,-450,s*9.5,.6,z))});
+ // ท่าเรือ ประภาคาร ตู้คอนเทนเนอร์ เรือ
+ bx(1075,.25,-9,230,.5,10,0x7a5530);for(let i=0;i<10;i++)bx(965+i*24,-.8,-3.5,.8,2.4,.8,0x4a3320);F('#8a6a40',955,-14,1195,-4);
+ [[1080,-30,0xe8e8ee],[1130,-34,0xc0392b],[1055,16,0x2c6fb0]].forEach(([x,z,c])=>{bx(x,.6,z,5,1.4,12,0x6b4a2a);bx(x,1.9,z+1,3,1.4,4,c);bx(x,5,z-1,.3,7,.3,0xdddddd)});
+ cyl(975,-60,4,26,0xf2f2f2);cyl(975,-60,4.1,5,0xc0392b).position.y=9;cyl(975,-60,4.1,5,0xc0392b).position.y=18;
+ const lt=new T.Mesh(new T.CylinderGeometry(3,3,3,10),new T.MeshBasicMaterial({color:0xffe08a}));lt.position.set(975,27.5,-60);sc.add(lt);solid(975,-60,9,9);F('#c0392b',971,-64,979,-56);
+ // เขตอุตสาหกรรม
+ for(let i=0;i<5;i++)box(780+i*36,330,30,26,12+R()*6,Mt(new T.Color().setHSL(.6,.08,.45+R()*.2),TX.wall));
+ for(let i=0;i<4;i++){cyl(740+i*14,420,5,22,0xd9dde3);solid(740+i*14,420,10,10)}cyl(900,430,2.5,45,0x888b92);solid(900,430,5,5);
+ for(let i=0;i<18;i++){const x=880+(i%6)*14,z=130+Math.floor(i/6)*7,c=[0xc0392b,0x2c6fb0,0xd4a017,0x2e8b57][i%4];box(x,z,12,2.6,2.5,Mt(c));}
+
+ // ภูเขา
+ const MC=[0x7d7f86,0x8a7f72,0x6f7a6b,0x777c88];
+ for(let x=-1400;x<1000;x+=105){if(Math.abs(x)<90)continue;const r=90+R()*90,h=160+R()*260,px=x+R()*40,pz=-1300-R()*70;mount(px,pz,r,h,MC[R()*4|0],h>260);solid(px,pz,r*1.1,r*1.1);FC('#9aa1ab',px,pz,r*.85)}
+ for(let z=-1250;z<1100;z+=110){if(Math.abs(z)<90)continue;const r=90+R()*90,h=160+R()*260,pz=z+R()*40,px=-1310-R()*70;mount(px,pz,r,h,MC[R()*4|0],h>260);solid(px,pz,r*1.1,r*1.1);FC('#9aa1ab',px,pz,r*.85)}
+ for(let x=-1700;x<1100;x+=170)mount(x,-1580-R()*60,200,380+R()*220,0x6c7482,1);for(let z=-1500;z<1200;z+=170)mount(-1600-R()*60,z,200,380+R()*220,0x6c7482,1);
+ // เนินเขา ทะเลสาบ ทุ่งนา โรงนา
+ const okp=(x,z,r)=>free(x,z,r+4)&&!roadBand(x,z)&&!(Math.abs(x)<300&&Math.abs(z)<300)&&Math.abs(z+450)>70&&x<940&&z<1040;
+ for(let i=0;i<26;){const x=(R()-.5)*2500,z=(R()-.5)*2400,r=30+R()*40;if(!okp(x,z,r))continue;const h=10+R()*18,m=new T.Mesh(new T.ConeGeometry(r,h,7),new T.MeshLambertMaterial({color:0x5f8a4a}));m.position.set(x,h/2,z);sc.add(m);solid(x,z,r*.9,r*.9);FC('#6b9556',x,z,r*.6);i++}
+ [[-850,300,45],[-250,-880,55],[650,-1000,40],[-650,800,60],[300,650,35]].forEach(([x,z,r])=>{const s=new T.Mesh(new T.CircleGeometry(r+8,24),Mt(0xcdbb86)),w=new T.Mesh(new T.CircleGeometry(r,24),W);[s,w].forEach((m,k)=>{m.rotation.x=-PI/2;m.position.set(x,.03+k*.03,z);sc.add(m)});solid(x,z,r*1.5,r*1.5);FC('#d8c892',x,z,r+8);FC('#8ec5ea',x,z,r)});
+ villages.forEach(v=>{for(let i=0;i<5;i++){const a=R()*6.28,d=120+R()*110,x=v[0]+Math.cos(a)*d,z=v[1]+Math.sin(a)*d;if(!okp(x,z,30))continue;pl(x-35,z-25,x+35,z+25,.02,[0xb8a64a,0x6b4a2a,0x5a9a3a][i%3])}
+  for(let i=0;i<2;i++){const x=v[0]+(R()-.5)*260,z=v[1]+(R()-.5)*260;if(okp(x,z,10))box(x,z,12,9,6,Mt(0xa83a2a))}});
+ // สะพานลอยคนเดิน (เดินขึ้นได้)
+ const ov=(cx,cz,ax)=>{OV.push({x:cx,z:cz,a:ax});const H=5.8,Lr=Math.hypot(12,H),an=Math.atan2(H,12),Q=(u,v)=>ax?[cx+u,cz+v]:[cx+v,cz+u];
+  const part=(u,v,y,len,w,h,col,rot)=>{const[x,z]=Q(u,v),m=bx(x,y,z,ax?len:w,h,ax?w:len,col);if(rot)ax?m.rotation.z=rot:m.rotation.x=rot};
+  part(0,0,H-.25,24,3.6,.5,0x8f949c);part(0,1.75,H+.55,24,.15,1.1,0xe0b020);part(0,-1.75,H+.55,24,.15,1.1,0xe0b020);
+  [-1,1].forEach(s=>{part(s*18,0,H/2,Lr,3.6,.4,0x7d828a,ax?-s*an:s*an);part(s*18,1.75,H/2+.6,Lr,.15,1.1,0xe0b020,ax?-s*an:s*an);part(s*18,-1.75,H/2+.6,Lr,.15,1.1,0xe0b020,ax?-s*an:s*an);const[x,z]=Q(s*8.8,0);box(x,z,1.1,1.1,H-.5,Mt(0x777b82))})};
+ ov(350,0,0);ov(-350,0,0);ov(0,350,1);ov(0,-300,1);ov(700,0,0);
+ // รถพัง หิน พุ่มไม้
+ const wreck=(x,z,az)=>{const g=new T.Group(),c=[0x8a2a2a,0x2a4a8a,0x555a60,0x7a6a2a,0x1a1a1a][R()*5|0],b=new T.Mesh(new T.BoxGeometry(2.2,.9,4.4),Mt(c)),k=new T.Mesh(new T.BoxGeometry(1.9,.7,2.2),Mt(0x222a33));b.position.y=.7;k.position.set(0,1.4,.3);g.add(b,k);g.position.set(x,0,z);g.rotation.y=az?(R()-.5)*.35:PI/2+(R()-.5)*.35;sc.add(g);az?solid(x,z,2.6,5):solid(x,z,5,2.6)};
+ for(let i=0;i<34;i++){const az=R()<.5,t=-1300+R()*2350,l=(R()<.5?-3.5:3.5);const x=az?l:t,z=az?t:l;if(az&&Math.abs(z+450)<60||!az&&x>980)continue;wreck(x,z,az)}
+ for(let i=0;i<22;i++){const k=((R()*7|0)-3)*60;if(!k)continue;R()<.5?wreck(k+(R()<.5?-3:3),(R()-.5)*380,1):wreck((R()-.5)*380,k+(R()<.5?-3:3),0)}
+ for(let i=0;i<80;){const x=(R()-.5)*2700,z=(R()-.5)*2400,r=1+R()*3;if(!okp(x,z,r))continue;const m=new T.Mesh(new T.DodecahedronGeometry(r,0),new T.MeshLambertMaterial({color:0x8a8d92}));m.position.set(x,r*.5,z);m.rotation.set(R(),R(),R());sc.add(m);if(r>2)solid(x,z,r*1.4,r*1.4);i++}
+ for(let i=0;i<240;){const x=(R()-.5)*2700,z=(R()-.5)*2400;if(!okp(x,z,2))continue;const s=new T.Sprite(SM.tree),h=1.6+R()*1.4;s.center.set(.5,0);s.scale.set(h*TX.tree.asp,h,1);s.position.set(x,0,z);sc.add(s);i++}
+ buildExtra();}
+function worldItems(){HAM.forEach(h=>{if(R()<.7)scatter('food',2,h.x,h.z,60);scatter('ammo',2,h.x,h.z,60);if(R()<.4)scatter('med',1,h.x,h.z,60)});scatter('pistol',3,830,300,200);scatter('rifle',3,830,300,200);scatter('ammo',8,830,300,200);scatter('food',6,830,300,200);scatter('wood',3,830,300,200)}
+// ===== ปั๊มน้ำมันสไตล์ปั๊มจริง (หลังคาขาว-น้ำเงินแถบแดง เสาขาว ตู้จ่ายน้ำมัน ร้านสะดวกซื้อ) =====
+const HAM=[],STN=[];
+function station(x,z,r){const rot=r?PI/2:0,c=Math.cos(rot),s=Math.sin(rot);STN.push([x,z]);
+ const W2=(lx,lz)=>[x+lx*c-lz*s,z+lx*s+lz*c],M=(col,em)=>new T.MeshLambertMaterial({color:col,emissive:em||0});
+ const bx=(lx,lz,w,h,d,y,col,sol,em)=>{const p=W2(lx,lz),m=new T.Mesh(new T.BoxGeometry(w,h,d),M(col,em));m.position.set(p[0],y,p[1]);m.rotation.y=-rot;sc.add(m);if(sol){const a=r?d:w,b=r?w:d;boxes.push({x1:p[0]-a/2,z1:p[1]-b/2,x2:p[0]+a/2,z2:p[1]+b/2,hide:1})}return m};
+ const BL=0x1d4ec2,RD=0xd8202a;
+ bx(0,0,40,30,.08,.04,0x8d9096);bx(0,0,30,18,.5,6.4,0xf2f4f7);
+ [-9,9].forEach(k=>{bx(0,k,30.4,.6,1.7,6.9,BL);bx(0,k*1.03,30.6,.2,.35,7.3,RD)});[-15.2,15.2].forEach(k=>{bx(k,0,.6,18.4,1.7,6.9,BL);bx(k*1.01,0,.2,18.6,.35,7.3,RD)});
+ [-4,4].forEach(lz=>{bx(0,lz,26,2.2,.25,.12,0xb9bcc2);[-9,0,9].forEach(lx=>{bx(lx,lz,1.2,1.2,2.2,1.1,BL,1);const p=W2(lx,lz),m=new T.Mesh(new T.CylinderGeometry(.55,.55,4.1,12),M(0xf6f7f9));m.position.set(p[0],4.25,p[1]);sc.add(m)});
+  [-5,5].forEach(lx=>{bx(lx,lz,1,1.9,.7,.95,0x13338f,1);bx(lx,lz+(lz>0?-.4:.4),.55,.4,.06,1.4,0xffffff,0,0x3dff8a);bx(lx,lz,1.04,.25,.74,1.9,RD);const p=W2(lx,lz);pumps.push({x:p[0],z:p[1]})})});
+ for(let i=0;i<8;i++){const p=W2(-10.5+i%4*7,i<4?-3.5:3.5),m=new T.Mesh(new T.CylinderGeometry(.5,.5,.08,10),new T.MeshBasicMaterial({color:0xfff6d8}));m.position.set(p[0],6.1,p[1]);sc.add(m)}
+ bx(0,-17,12,7,4.5,2.25,0xf4f4f6,1);bx(0,-17,12.6,7.6,.6,4.7,BL);bx(0,-13.4,10,.1,2.2,2.1,0x8ec8ff,0,0x20405a);bx(0,-13.3,10.4,.1,.3,3.5,RD,0,0x600808);
+ bx(-19,10,.5,.5,12,6,0x888b92);bx(-19,10,3.4,.3,2.2,11.5,BL,0,0x0a2a7a);bx(-19,10.2,3.4,.3,.5,12.5,RD,0,0x801010)}
+// ===== เพิ่มความหนาแน่นของโลก: ปั๊มหลายแห่ง ถนนชนบท หมู่บ้านเล็ก ชานเมือง เสาไฟ หอคอย =====
+function buildExtra(){
+ const okp=(x,z,r)=>free(x,z,r+4)&&!roadBand(x,z)&&!(Math.abs(x)<300&&Math.abs(z)<300)&&Math.abs(z+450)>70&&x<940&&z<1040;
+ [[300,-26,0],[-300,26,0],[26,300,1],[-26,-340,1],[-700,26,0],[640,-26,0],[26,800,1],[-26,-800,1],[395,310,0],[-435,-370,0],[280,-690,0],[790,60,0],[-26,1000,1]].forEach(a=>station(a[0],a[1],a[2]));
+ const rd=(a,b,c,d)=>{const m=new T.Mesh(new T.PlaneGeometry(c-a,d-b),Mt(0x34353a));m.rotation.x=-PI/2;m.position.set((a+c)/2,.027,(b+d)/2);sc.add(m);WF.push({c:'#cfd3da',x1:a,z1:b,x2:c,z2:d})};
+ rd(476,7,484,300);rd(-524,-380,-516,-7);rd(-520,-384,-7,-376);rd(7,-704,200,-696);
+ const hn=[0xc9b27c,0xb9855a,0x9aa7b5,0xd4c4a0];
+ for(let h=0,n=0;n<10&&h<400;h++){const cx=(R()-.5)*2400,cz=(R()-.5)*2200;if(!okp(cx,cz,50))continue;n++;HAM.push({x:cx,z:cz});WF.push({c:'#b3a47d',x:cx,z:cz,r:34});
+  for(let i=0,k=4+R()*4|0;i<k;i++){const x=cx+(R()-.5)*70,z=cz+(R()-.5)*70;if(free(x,z,7))box(x,z,6+R()*3,6+R()*3,3.5+R()*2.5,Mt(new T.Color(hn[R()*4|0]),TX.wall))}}
+ for(let i=0,n=0;n<50&&i<500;i++){const a=R()*6.28,d=270+R()*150,x=Math.cos(a)*d,z=Math.sin(a)*d;if(!free(x,z,8)||roadBand(x,z)||Math.abs(z+450)<70)continue;n++;box(x,z,7+R()*3,7+R()*3,4+R()*3,Mt(new T.Color(hn[R()*4|0]),TX.wall))}
+ const dm=new T.Object3D(),pts=[];for(let t=-1250;t<=1050;t+=50)[-9,9].forEach(s=>{pts.push([s,t,0]);if(t<950)pts.push([t,s,1])});
+ const ok=pts.filter(p=>!(p[2]==0&&Math.abs(p[1]+450)<60)&&!OV.some(o=>Math.hypot(o.x-p[0],o.z-p[1])<16)&&!STN.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<24)),
+  P1=new T.InstancedMesh(new T.BoxGeometry(.3,7,.3),Mt(0x555a62),ok.length),P2=new T.InstancedMesh(new T.BoxGeometry(1.6,.25,.6),new T.MeshBasicMaterial({color:0xfff0c0}),ok.length);
+ ok.forEach((p,i)=>{dm.position.set(p[0],3.5,p[1]);dm.updateMatrix();P1.setMatrixAt(i,dm.matrix);dm.position.set(p[2]?p[0]:p[0]-Math.sign(p[0])*.8,7,p[2]?p[1]-Math.sign(p[1])*.8:p[1]);dm.updateMatrix();P2.setMatrixAt(i,dm.matrix)});P1.frustumCulled=P2.frustumCulled=false;sc.add(P1,P2);
+ const bx2=(x,y,z,w,h,d,col,em)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),em?new T.MeshBasicMaterial({color:col}):Mt(col));m.position.set(x,y,z);sc.add(m)};
+ for(let h=0,n=0;n<11&&h<400;h++){const x=(R()-.5)*2500,z=(R()-.5)*2300;if(!okp(x,z,6))continue;n++;
+  if(n%2){bx2(x,22,z,1.2,44,1.2,0xb8bcc4);[8,20,32].forEach(y=>bx2(x,y,z,8-y*.12,.3,.3,0xb8bcc4));bx2(x,44.5,z,1,1,1,0xff2020,1);boxes.push({x1:x-1.5,z1:z-1.5,x2:x+1.5,z2:z+1.5,hide:1})}
+  else{[[-2.2,-2.2],[2.2,-2.2],[-2.2,2.2],[2.2,2.2]].forEach(o=>bx2(x+o[0],7,z+o[1],.5,14,.5,0x777b82));const t=new T.Mesh(new T.CylinderGeometry(4,4,5,14),Mt(0x9fb4c7));t.position.set(x,16.5,z);sc.add(t);boxes.push({x1:x-3,z1:z-3,x2:x+3,z2:z+3,hide:1})}
+  WF.push({c:'#ff6b6b',x,z,r:6})}}
+// ===== โมเดลรถ =====
+function buildCarModel(g){g.clear();const m=(c,e)=>new T.MeshLambertMaterial({color:c,emissive:e||0}),a=(x,y,z,w,h,d,c,e,rx)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m(c,e));o.position.set(x,y,z);if(rx)o.rotation.x=rx;g.add(o)};
+ const B=0xb3121b,D=0x14161a,GL=0x16293d;
+ a(0,.3,0,2,.1,4.2,0x050505);a(0,.62,0,2.1,.55,4.5,B);a(0,.98,-1.55,1.92,.12,1.4,B,0,.07);a(0,.98,1.55,1.92,.14,1.1,B,0,-.07);
+ a(0,1.2,.35,1.86,.5,2.1,B);a(0,1.5,.4,1.72,.1,1.45,0x8f0e16);
+ a(0,1.27,-.78,1.74,.06,1.05,GL,0x08131f,.85);a(0,1.27,1.5,1.74,.06,.95,GL,0x08131f,-.85);[-1,1].forEach(s=>{a(s*.94,1.26,.4,.04,.34,1.55,GL,0x08131f);a(s*1.06,.62,-.4,.03,.55,.03,D);a(s*1.06,.62,.9,.03,.55,.03,D);a(s*1.07,.42,.1,.06,.16,2.5,D);a(s*1.08,1.12,-.4,.2,.14,.3,B)});
+ a(0,.46,-2.3,2.2,.3,.3,D);a(0,.46,2.3,2.2,.3,.3,D);a(0,.68,-2.27,1.05,.22,.05,D);[-1,1].forEach(s=>{a(s*.72,.74,-2.27,.42,.18,.08,0xfff2b0,0xfff2b0);a(s*.72,.74,2.27,.5,.14,.08,0xff2020,0xc00000);a(s*.72,.3,2.45,.14,.14,.4,0x777)});a(0,.5,2.3,.5,.18,.03,0xf2f2f2);
+ const w=new T.CylinderGeometry(.42,.42,.32,18),rm=new T.CylinderGeometry(.26,.26,.34,6),hb=new T.CylinderGeometry(.08,.08,.36,8);
+ [[-1.05,-1.45],[1.05,-1.45],[-1.05,1.45],[1.05,1.45]].forEach(p=>{[[w,m(0x0e0e0f)],[rm,m(0xc9ccd4,0x333640)],[hb,m(0x222)]].forEach(q=>{const o=new T.Mesh(q[0],q[1]);o.rotation.z=PI/2;o.position.set(p[0],.42,p[1]);g.add(o)})})}

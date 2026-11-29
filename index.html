@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Survive in a zombie-infested city</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Creepster&family=Kanit:wght@400;500;600&family=Oswald:wght@500;700&display=swap"><link rel="stylesheet" href="css/style.css"></head><body>
+<div id="game"></div>
+<div id="hud">
+<div id="hint" class="gl"><h4>ปุ่มควบคุม · H ซ่อน</h4>
+<div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> เดิน</div><div><kbd>Shift</kbd> วิ่ง <kbd>Space</kbd> กระโดด</div><div><kbd>C</kbd> ย่อ <kbd>Z</kbd> หมอบ</div><div><kbd>F</kbd> ขึ้น/ลงรถ <kbd>E</kbd> ใช้/แฮ็กปั๊ม</div><div><kbd>R</kbd> รีโหลด <kbd>B</kbd> ขวางประตู</div><div><kbd>คลิกซ้าย</kbd> ยิง <kbd>คลิกขวา</kbd> เล็ง</div><div><kbd>M</kbd> แผนที่</div></div>
+<div id="clock" class="gl"><div class="ct"><b id="ctm">07:00</b><span id="cic"><i class="ic i-sun"></i></span></div><div id="cdy">วันที่ 1</div></div>
+<div id="inv"><div id="gunc" class="chip gl"><span id="gname">มือเปล่า</span><b id="gammo"><small>—</small></b></div>
+<div class="chip gl"><i><i class="ic i-wood"></i></i><b id="iwood">0</b></div><div class="chip gl"><i><i class="ic i-fuel"></i></i><b id="ifuel">0%</b></div></div>
+<div id="msg"></div></div>
+<div id="gun"></div>
+<div id="cockpit"></div>
+<div id="mg"></div>
+<div id="xh"></div><div id="prompt" class="gl"></div><div id="hurt"></div>
+<div id="radar"><div id="rlab">ใจกลางเมือง</div><div id="rm"><canvas id="mini"></canvas></div>
+<div class="rbars"><div class="hb hp"><b id="hpb"></b><span id="hpv"><i class="ic i-heart"></i> 100</span></div><div class="hb fd"><b id="fdb"></b><span id="fdv"><i class="ic i-food"></i> 100</span></div></div></div>
+<div id="mapw"><div class="mp"><div class="mh"><h2>แผนที่<small>MAP</small></h2><div class="tm"><span id="mtm">07:00</span><button class="mbtn" id="mapx"><i class="ic i-close"></i></button></div></div>
+<div id="mapc"><canvas id="map"></canvas><div class="mzb"><button class="mbtn" id="mzi">+</button><button class="mbtn" id="mzo">−</button><button class="mbtn" id="mzc" title="กลับมาที่ตัวเรา">◎</button><button class="mbtn" id="mzx" title="ลบหมุด"><i class="ic i-pin"></i></button></div></div>
+<div class="mf"><div class="lg"><span><i style="background:#fff;border-color:#0b1220"></i>คุณ</span><span><i style="background:#2f8fe0"></i>บ้านพัก</span><span><i style="background:#e0442f"></i>ปั๊มน้ำมัน</span><span><i style="background:#f1b81c"></i>รถ</span><span><i style="background:#e04bd8"></i>หมุดปลายทาง</span></div>
+<div id="minf">—</div></div>
+<div class="mf" style="padding-top:0;border:0;font-size:12px;color:#7d8aa6">คลิกเพื่อปักหมุด · คลิกขวาลบหมุด · ลากเพื่อเลื่อน · ล้อเมาส์ซูม · M/Esc ปิด</div></div></div>
+<div id="touch"><div id="stick"><div id="knob"></div></div><div id="topbtns"><button data-k="KeyI"><i class="ic i-bag"></i></button><button data-k="KeyM"><i class="ic i-map"></i></button><button data-k="KeyX"><i class="ic i-swap"></i></button><button data-k="KeyC"><i class="ic i-crouch"></i></button></div><div id="btns"><button data-k="Mouse0" class="big"><i class="ic i-gun"></i></button><button data-k="Mouse2"><i class="ic i-target"></i></button><button data-k="KeyR"><i class="ic i-reload"></i></button><button data-k="Space"><i class="ic i-up"></i></button><button data-k="KeyF"><i class="ic i-hand"></i></button></div></div>
+<div id="menu"><div id="mn"></div><div id="moon"></div><div id="hordes"></div><div class="fog f1"></div><div class="fog f2"></div><div id="ground"></div>
+<div id="mc"><div id="sub"><i class="ic i-warn"></i> ปี 2031 · X-7 OUTBREAK <i class="ic i-warn"></i></div><h1 id="logo"><span>SURVIVE</span><em>in a <b>zombie-infested</b> city</em></h1>
+<div id="mb"><button id="play"><i class="ic i-play"></i> เริ่มเกม</button><button id="how"><i class="ic i-book"></i> วิธีเล่น</button></div>
+<div id="tag">กลางวันปลอดภัย · กลางคืนอันตราย · หาปืน หาอาหาร ซ่อมรถ แล้วหนีออกจากเมือง</div></div>
+<div id="vig"></div>
+<div id="howto"><div class="card"><h2><i class="ic i-book"></i> วิธีเล่น</h2><p><b>คอม:</b> W/A/S/D เดิน · Shift วิ่ง · Space กระโดด · C ย่อ · Z หมอบ · F ขึ้น/ลงรถ · E ใช้/แฮ็กปั๊ม · R รีโหลด · คลิกซ้าย ยิง · คลิกขวา เล็ง · B ขวางประตู · M แผนที่</p><p><b>มือถือ:</b> ปุ่มลูกศรเดิน ปุ่มขวามือยิง เล็ง วิ่ง กระโดด ย่อ หมอบ ขึ้นรถ ฯลฯ ลากนิ้วบนจอเพื่อหันมอง</p><p><b>เป้าหมาย:</b> เก็บไม้ ปืน อาหาร → ต่อสายไฟสตาร์ทรถ → แฮ็กปั๊มน้ำมันเติมฟรี → ซ่อนตัวในบ้านตอนกลางคืน (ขวางประตูด้วยไม้ 2 ชิ้น)</p><button id="hx">ปิด</button></div></div></div>
+<div id="mode"><h2>เลือกอุปกรณ์ที่ใช้เล่น</h2><div class="mcs"><button data-m="pc"><span><i class="ic i-laptop"></i></span><b>คอมพิวเตอร์</b><small>คีย์บอร์ด + เมาส์ · เล็งด้วยคลิกขวา</small></button><button data-m="mobile"><span><i class="ic i-phone"></i></span><b>มือถือ / แท็บเล็ต</b><small>จอยสติ๊ก + ปุ่มบนหน้าจอ</small></button></div></div>
+<div id="story" style="display:none"><div id="sb"><h1>Survive in a zombie-infested city</h1>
+<p>ปี 2031 ไวรัสปริศนา “X-7” แพร่ระบาดทั่วเมืองในชั่วข้ามคืน ผู้คนล้มลงแล้วลุกขึ้นมาใหม่ในสภาพที่ไม่ใช่มนุษย์อีกต่อไป</p>
+<p>กลางวันพวกมันหลบแดดซ่อนตัวในความมืด แต่เมื่อตะวันลับฟ้า ทั้งเมือง หมู่บ้าน และทุ่งนาจะเต็มไปด้วยซอมบี้</p>
+<p>คุณตื่นขึ้นในบ้านพักหลังเล็กกลางเมือง รถหน้าบ้านสตาร์ทไม่ติด สายไฟถูกตัดขาด ปืนและเสบียงกระจายอยู่ทั่วแผนที่</p>
+<p><b>เป้าหมาย:</b> หาปืน อาหาร ไม้ ต่อสายไฟสตาร์ทรถ แฮ็กปั๊มน้ำมันเอาน้ำมันฟรี แล้วเอาชีวิตรอดให้ได้ทุกคืน</p>
+<button id="go">เริ่มเกม</button></div></div>
+<script src="js/three.min.js"></script>
+<script src="js/assets.js"></script><script src="js/sprites.js"></script><script src="js/world.js"></script><script src="js/game.js"></script><script src="js/ui.js"></script><script src="js/survival.js"></script><script src="js/events.js"></script><script src="js/audio.js"></script><script src="js/menu.js"></script></body></html>
