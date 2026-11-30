@@ -11,14 +11,14 @@ const qty=()=>Math.max(1,Math.min(50,+g('adq').value||5));
 const tg=(k,l)=>`<button data-t="${k}" class="${S[k]?'on':''}">${l}: ${S[k]?'เปิด':'ปิด'}</button>`;
 const act={
  heal:()=>{if(ready()){P.hp=100;P.food=100;T_('เติมเลือด/อาหารเต็ม ✔')}},fuel:()=>{if(ready()){C.fuel=100;T_('เติมน้ำมันเต็ม ✔')}},
- wood:()=>give('wood',qty()),food:()=>give('food',qty()),ammo:()=>give('ammo',qty()),med:()=>give('med',qty()),pistol:()=>give('pistol',1),rifle:()=>give('rifle',1),
+ wood:()=>give('wood',qty()),food:()=>give('food',qty()),ammo:()=>give('ammo',qty()),med:()=>give('med',qty()),pistol:()=>give('pistol',1),rifle:()=>give('rifle',1),mp5:()=>give('mp5',1),
  key:()=>{if(ready()){P.bag.key=1;T_('ได้กุญแจเครื่องบิน ✔')}},
  clear:()=>{if(ready()){for(let i=Z.length-1;i>=0;i--)kill(i);T_('ฆ่าซอมบี้หมดแล้ว ✔')}},
  day:()=>{if(ready()){tm=Math.ceil(tm/288)*288;T_('ตั้งเวลาเป็นเช้า 07:00 ✔')}},night:()=>{if(ready()){tm=Math.floor(tm/288)*288+156;T_('ตั้งเวลาเป็นกลางคืน 20:00 ✔')}},
  home:()=>tp(30,30),stn:()=>{const s=near();s&&tp(s[0],s[1])},jet:()=>tp(JET.x+40,JET.z),
  win:()=>{if(ready()){close();startEnding()}},die:()=>{if(ready()){close();die()}}};
 function render(){const c=g('adc');c.innerHTML=`<h3>โหมดโกง</h3><div class="rw">${tg('god','อมตะ / เลือดไม่จำกัด')}${tg('ammo','กระสุนไม่จำกัด')}${tg('fuel','น้ำมันไม่จำกัด')}${tg('nz','ซอมบี้ไม่เกิดเพิ่ม')}</div>
-<h3>เสกของ · จำนวน <input id="adq" type="number" value="${g('adq')?qty():5}" min="1" max="50" style="width:64px"></h3><div class="rw"><button data-a="wood">ไม้</button><button data-a="food">อาหาร</button><button data-a="ammo">กระสุน</button><button data-a="med">ชุดปฐมพยาบาล</button><button data-a="pistol">ปืนพก</button><button data-a="rifle">ปืนไรเฟิล</button><button data-a="key">กุญแจเครื่องบิน</button></div>
+<h3>เสกของ · จำนวน <input id="adq" type="number" value="${g('adq')?qty():5}" min="1" max="50" style="width:64px"></h3><div class="rw"><button data-a="wood">ไม้</button><button data-a="food">อาหาร</button><button data-a="ammo">กระสุน</button><button data-a="med">ชุดปฐมพยาบาล</button><button data-a="pistol">ปืนพก</button><button data-a="rifle">ปืนไรเฟิล</button><button data-a="mp5">MP5</button><button data-a="key">กุญแจเครื่องบิน</button></div>
 <h3>ตัวละคร / โลก</h3><div class="rw"><button data-a="heal">เติมเลือด+อาหาร</button><button data-a="fuel">เติมน้ำมันรถ</button><button data-a="clear">ฆ่าซอมบี้ทั้งหมด</button><button data-a="day">ตั้งเป็นเช้า</button><button data-a="night">ตั้งเป็นกลางคืน</button></div>
 <h3>วาร์ป</h3><div class="rw"><button data-a="home">บ้านพัก</button><button data-a="stn">ปั๊มที่ใกล้สุด</button><button data-a="jet">สนามบิน</button></div>
 <h3>เกม</h3><div class="rw"><button data-a="win">จบเกม (ชนะทันที)</button><button data-a="die" class="rd">ตายทันที</button></div>`;

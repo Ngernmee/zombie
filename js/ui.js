@@ -75,7 +75,7 @@ function hudUpdate(dt){
  H.fdb.style.width=cl(P.food,0,100)+'%';H.fdv.innerHTML='<i class="ic i-food"></i> '+Math.ceil(P.food);H.fdb.parentNode.classList.toggle('low',P.food<20);
  H.iwood.textContent=P.wood;H.ifuel.textContent=Math.ceil(C.fuel)+'%';
  const gk=P.gun?P.gun+P.mag+'/'+P.res+(P.rel>0?'r':''):'-';
- if(gk!==H.gk){H.gk=gk;if(P.gun){H.gname.textContent=P.gun=='rifle'?'ปืนไรเฟิล':'ปืนพก';H.gammo.innerHTML=P.rel>0?'<small>กำลังรีโหลด…</small>':P.mag+'<small>/ '+P.res+'</small>'}else{H.gname.textContent='มือเปล่า';H.gammo.innerHTML='<small>—</small>'}}
+ if(gk!==H.gk){H.gk=gk;if(P.gun){H.gname.textContent=({rifle:'ปืนไรเฟิล',mp5:'ปืนกลมือ MP5'})[P.gun]||'ปืนพก';H.gammo.innerHTML=P.rel>0?'<small>กำลังรีโหลด…</small>':P.mag+'<small>/ '+P.res+'</small>'}else{H.gname.textContent='มือเปล่า';H.gammo.innerHTML='<small>—</small>'}}
  let pr='';
  if(P.car){if(Math.abs(C.v)<3)pr='<kbd>F</kbd> ลงรถ'}
  else if(dist(P,C)<5)pr='<kbd>F</kbd> ขึ้นรถ';

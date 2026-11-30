@@ -7,15 +7,38 @@ document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;b.add
 function msg(t){const m=$('msg');m.innerHTML=t;m.classList.remove('show');void m.offsetWidth;m.classList.add('show');clearTimeout(mt);mt=setTimeout(()=>m.classList.remove('show'),3000)}
 let AC;function snd(f,d,ty='square',v=.08){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 // ---------- scene ----------
-const sc=new T.Scene(),cam=new T.PerspectiveCamera(75,innerWidth/innerHeight,.1,3500),rd=new T.WebGLRenderer();
-cam.rotation.order='YXZ';rd.setSize(innerWidth,innerHeight);rd.setPixelRatio(.7);$('game').appendChild(rd.domElement);
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(75,innerWidth/innerHeight,.1,3500),rd=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+cam.rotation.order='YXZ';rd.setSize(innerWidth,innerHeight);rd.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1.5:2));rd.toneMapping=T.ACESFilmicToneMapping;rd.toneMappingExposure=1.15;rd.shadowMap.type=T.PCFSoftShadowMap;$('game').appendChild(rd.domElement);
 const amb=new T.AmbientLight(0xffffff,1),sun=new T.DirectionalLight(0xffffff,.5);sun.position.set(1,2,1);sc.add(amb,sun);
 sc.fog=new T.Fog(0x87ceeb,40,780);sc.background=new T.Color(0x87ceeb);
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();rd.setSize(innerWidth,innerHeight)});
 const Mt=(c,m)=>new T.MeshLambertMaterial(m?{color:c,map:m}:{color:c});
 const boxes=[],Z=[],I=[],pumps=[],TREES=[],villages=[[480,300],[-520,-380],[200,-700]];
 function box(x,z,w,d,h,mat){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,h/2,z);sc.add(m);const b={x1:x-w/2,z1:z-d/2,x2:x+w/2,z2:z+d/2,m};boxes.push(b);return b}
-const free=(x,z,r)=>!boxes.some(b=>x>b.x1-r&&x<b.x2+r&&z>b.z1-r&&z<b.z2+r);
+const free=(x,z,r)=>!boxes.some(b=>x>b.x1-r&&x<b.x2+r&&z>b.z1-r&&z<b.z2+r)&&!HZ.some(b=>x>b.x1-r&&x<b.x2+r&&z>b.z1-r&&z<b.z2+r);
+// ===== บ้านที่เข้าได้ + ของในบ้าน =====
+const HZ=[],HL=[],HWM={},HRM=[0x6b2a2a,0x3d4a5c,0x4f5d3a,0x6a5a3a].map(c=>Mt(c)),HFM=Mt(0x6b5236);
+TX.wall.wrapS=TX.wall.wrapT=T.RepeatWrapping;TX.wall.needsUpdate=true;
+function mergeHouse(list,mat){const pos=[],nor=[],uv=[],ix=[];let o=0;for(const a of list){const g=new T.BoxGeometry(a[3],a[4],a[5]);g.translate(a[0],a[1],a[2]);const p=g.attributes.position.array,n=g.attributes.normal.array,u=g.attributes.uv.array,i=g.index.array;for(let k=0;k<p.length;k++){pos.push(p[k]);nor.push(n[k])}const fs=[[a[5],a[4]],[a[5],a[4]],[a[3],a[5]],[a[3],a[5]],[a[3],a[4]],[a[3],a[4]]];for(let k=0;k<u.length;k++){const f=k>>3;uv.push(u[k]*Math.max(1,Math.round(fs[f][k&1]/3)))}for(let k=0;k<i.length;k++)ix.push(i[k]+o);o+=p.length/3;g.dispose()}const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(pos,3));G.setAttribute('normal',new T.Float32BufferAttribute(nor,3));G.setAttribute('uv',new T.Float32BufferAttribute(uv,2));G.setIndex(ix);return new T.Mesh(G,mat)}
+function house(x,z,w,d,col){
+ w=Math.round(w*2)/2;d=Math.round(d*2)/2;
+ const h=4,t=.6,dw=3.4,side=R()*4|0,hw=w/2,hd=d/2,L=[],F=[],key=col.getHex(),wm=HWM[key]||(HWM[key]=Mt(col,TX.wall));let dc=[x,z],px=null;
+ const add=(cx,cz,bw,bd,hh,tall)=>{L.push([cx,hh/2,cz,bw,hh,bd]);boxes.push({x1:cx-bw/2,z1:cz-bd/2,x2:cx+bw/2,z2:cz+bd/2,m:{},tall:tall})};
+ const seg=(ax,f,a,b)=>{if(b-a<.05)return;ax?add((a+b)/2,f,b-a,t,h,true):add(f,(a+b)/2,t,b-a,h,true)};
+ const wall=(s,ax,f,a,b)=>{if(s!==side){seg(ax,f,a,b);return}const c=(a+b)/2+(R()-.5)*((b-a)-dw-3);seg(ax,f,a,c-dw/2);seg(ax,f,c+dw/2,b);dc=ax?[c,f]:[f,c];L.push(ax?[c,h-.4,f,dw,.8,t]:[f,h-.4,c,t,.8,dw])};
+ wall(1,1,z-hd+t/2,x-hw,x+hw);wall(0,1,z+hd-t/2,x-hw,x+hw);wall(2,0,x+hw-t/2,z-hd+t,z+hd-t);wall(3,0,x-hw+t/2,z-hd+t,z+hd-t);
+ const i1=x-hw+t,i2=x+hw-t,j1=z-hd+t,j2=z+hd-t;
+ if(side<2&&w>=11.5){px=x+(R()-.5)*2;const gc=j1+2+R()*(j2-j1-4);seg(0,px,j1,gc-1.4);seg(0,px,gc+1.4,j2)}
+ const cs=[[i1+1,j1+.8],[i2-1,j1+.8],[i1+1,j2-.8],[i2-1,j2-.8]].filter(c=>px===null||Math.abs(c[0]-px)>2.2).sort((a,b)=>Math.hypot(b[0]-dc[0],b[1]-dc[1])-Math.hypot(a[0]-dc[0],a[1]-dc[1])).slice(0,2);
+ cs.forEach((c,k)=>{k?add(c[0],c[1],.8,1.8,1.7,false):add(c[0],c[1],1.8,.9,1,false);F.push(c)});
+ sc.add(mergeHouse(L,wm));
+ const roof=new T.Mesh(new T.BoxGeometry(w+.8,.3,d+.8),HRM[R()*4|0]);roof.position.set(x,h+.15,z);sc.add(roof);
+ const fl=new T.Mesh(new T.PlaneGeometry(w-.4,d-.4),HFM);fl.rotation.x=-PI/2;fl.position.set(x,.04,z);sc.add(fl);
+ HZ.push({x1:x-hw-1,z1:z-hd-1,x2:x+hw+1,z2:z+hd+1,dc,cx:x,cz:z});
+ const n=2+(R()<.5)+(R()<.25);
+ for(let k=0;k<n;k++){let lx=0,lz=0,ok=0;for(let q=0;q<14&&!ok;q++){lx=i1+1+R()*(i2-i1-2);lz=j1+1+R()*(j2-j1-2);ok=Math.hypot(lx-dc[0],lz-dc[1])>2.4&&F.every(f=>Math.hypot(lx-f[0],lz-f[1])>1.8)&&(px===null||Math.abs(lx-px)>1.3)}
+  if(!ok)continue;const r=R(),g=R();HL.push([r<.32?'food':r<.62?'ammo':r<.74?'wood':r<.92?'med':g<.55?'pistol':g<.8?'rifle':'mp5',lx,lz])}
+}
 function push(o,r){for(const b of boxes){const cx=cl(o.x,b.x1,b.x2),cz=cl(o.z,b.z1,b.z2),dx=o.x-cx,dz=o.z-cz,d=Math.hypot(dx,dz);if(d<r){if(d<1e-4){o.x+=r;return 1}o.x+=dx/d*(r-d);o.z+=dz/d*(r-d);return 1}}return 0}
 TX.grass.repeat.set(700,700);const gr=new T.Mesh(new T.PlaneGeometry(2800,2800),Mt(0xffffff,TX.grass));gr.rotation.x=-PI/2;sc.add(gr);
 const rtex=(()=>{const c=document.createElement('canvas');c.width=128;c.height=32;const x=c.getContext('2d');x.fillStyle='#303236';x.fillRect(0,0,128,32);for(let i=0;i<500;i++){x.fillStyle=R()<.5?'#3a3c41':'#25272a';x.fillRect(R()*128|0,R()*32|0,2,1)}
@@ -39,23 +62,23 @@ const roof=new T.Mesh(new T.BoxGeometry(14.4,.3,14.4),Mt(0x6b2a2a));roof.positio
 let bar=null;
 function pump(){}
 pump(131,0);
-villages.forEach(v=>{for(let i=0;i<12;i++){const x=v[0]+(R()-.5)*120,z=v[1]+(R()-.5)*120;if(free(x,z,9))box(x,z,7+R()*3,7+R()*3,4+R()*2,Mt(new T.Color().setHSL(.08,.4,.4+R()*.2),TX.wall))}});
+villages.forEach(v=>{for(let i=0;i<12;i++){const x=v[0]+(R()-.5)*120,z=v[1]+(R()-.5)*120;if(free(x,z,9))house(x,z,9+R()*4,8+R()*3,new T.Color().setHSL(.08,.4,.4+R()*.2))}});
 pump(villages[0][0]-70,villages[0][1]);pump(villages[1][0]+70,villages[1][1]);
 buildWorld();for(let i=0;i<650;i++){const x=(R()-.5)*2700,z=(R()-.5)*2700;if(Math.abs(x)<230&&Math.abs(z)<230||!free(x,z,3)||roadBand(x,z))continue;const s=new T.Sprite(SM.tree);s.center.set(.5,0);s.scale.set(7.5*TX.tree.asp,7.5,1);s.position.set(x,0,z);sc.add(s);TREES.push(x,z)}
-const IT={pistol:.55,rifle:.5,ammo:.7,food:.6,wood:.5,med:.6};
+const IT={pistol:.55,rifle:.5,mp5:.55,ammo:.7,food:.6,wood:.5,med:.6};
 function addItem(t,x,z){const s=new T.Sprite(SM[t]);s.center.set(.5,0);s.scale.set(IT[t]*TX[t].asp,IT[t],1);s.position.set(x,.3,z);sc.add(s);I.push({t,s,x,z})}
 function scatter(t,n,cx,cz,rg){for(let i=0;i<n;){const x=cx+(R()-.5)*rg,z=cz+(R()-.5)*rg;if(!free(x,z,1.5))continue;addItem(t,x,z);i++}}
 scatter('pistol',8,0,0,420);scatter('rifle',5,0,0,420);scatter('ammo',25,0,0,420);scatter('food',30,0,0,420);scatter('wood',8,0,0,420);
 villages.forEach(v=>{scatter('pistol',3,v[0],v[1],140);scatter('rifle',2,v[0],v[1],140);scatter('ammo',8,v[0],v[1],140);scatter('food',10,v[0],v[1],140);scatter('wood',3,v[0],v[1],140)});
 scatter('food',60,0,0,2600);scatter('ammo',30,0,0,2600);scatter('pistol',10,0,0,2600);scatter('wood',10,0,0,2600);worldItems();
-addItem('wood',27,27);addItem('wood',33,27);addItem('food',27,33);addItem('pistol',33,33);
+HL.forEach(l=>addItem(l[0],l[1],l[2]));scatter('mp5',4,0,0,420);villages.forEach(v=>scatter('mp5',1,v[0],v[1],140));scatter('mp5',6,0,0,2600);addItem('wood',27,27);addItem('wood',33,27);addItem('food',27,33);addItem('pistol',33,33);
 const C={x:30,z:48,rot:PI,v:0,fuel:25,on:0},car=new T.Group();
 [[2.2,.9,4.4,0,.7,0,0xc0392b],[1.9,.7,2.2,0,1.5,.3,0x2c3e50]].forEach(a=>{const m=new T.Mesh(new T.BoxGeometry(a[0],a[1],a[2]),Mt(a[6]));m.position.set(a[3],a[4],a[5]);car.add(m)});
 [[-1.1,-1.5],[1.1,-1.5],[-1.1,1.5],[1.1,1.5]].forEach(a=>{const w=new T.Mesh(new T.CylinderGeometry(.45,.45,.4,8),Mt(0x111));w.rotation.z=PI/2;w.position.set(a[0],.45,a[1]);car.add(w)});
 buildCarModel(car);sc.add(car);
 // ---------- ผู้เล่น ----------
-const P={x:30,z:30,yaw:PI,pit:0,j:0,vy:0,y:1.7,st:0,hp:100,food:100,gun:null,mag:0,res:0,wood:0,car:0,rel:0,bag:{food:1,ammo:0},have:{pistol:0,rifle:0},mags:{pistol:0,rifle:0}};
-const GUN={pistol:{n:12,dmg:1,cd:.35},rifle:{n:30,dmg:2,cd:.12}};
+const P={x:30,z:30,yaw:PI,pit:0,j:0,vy:0,y:1.7,st:0,hp:100,food:100,gun:null,mag:0,res:0,wood:0,car:0,rel:0,bag:{food:1,ammo:0},have:{pistol:0,rifle:0,mp5:0},mags:{pistol:0,rifle:0,mp5:0}};
+const GUN={pistol:{n:12,dmg:1,cd:.35},rifle:{n:30,dmg:2,cd:.12},mp5:{n:30,dmg:1,cd:.085,rl:1.8}};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 addEventListener('mousemove',e=>{if(document.pointerLockElement&&!busy&&!P.car){P.yaw-=e.movementX*.0022;P.pit=cl(P.pit-e.movementY*.0022,-1.4,1.4)}});
 addEventListener('mousedown',e=>{if(!started||dead||mobile||busy||mapOpen)return;if(!document.pointerLockElement)rd.domElement.requestPointerLock();else press('Mouse'+e.button,1)});
@@ -64,7 +87,7 @@ let lt=null;const cv=rd.domElement;
 cv.addEventListener('touchstart',e=>{const t=e.changedTouches[0];lt={id:t.identifier,x:t.clientX,y:t.clientY}});
 cv.addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(lt&&t.identifier==lt.id&&!busy&&!P.car){P.yaw-=(t.clientX-lt.x)*.006;P.pit=cl(P.pit-(t.clientY-lt.y)*.006,-1.4,1.4);lt.x=t.clientX;lt.y=t.clientY}});
 once.Space=()=>{if(!P.car&&P.j==0&&P.st==0)P.vy=6};once.KeyC=()=>{P.st=P.st==1?0:1};once.KeyZ=()=>{P.st=P.st==2?0:2};
-once.KeyR=()=>{if(P.gun&&P.rel<=0&&P.res>0&&P.mag<GUN[P.gun].n){P.rel=1.2;msg('<i class="ic i-reload"></i> กำลังรีโหลด...');sfx(P.gun=='rifle'?'reload_ak':'reload_pistol')}};
+once.KeyR=()=>{if(P.gun&&P.rel<=0&&P.res>0&&P.mag<GUN[P.gun].n){P.rel=GUN[P.gun].rl||1.2;msg('<i class="ic i-reload"></i> กำลังรีโหลด...');sfx(({rifle:'reload_ak',mp5:'reload_mp5'})[P.gun]||'reload_pistol')}};
 once.KeyB=()=>{if(dist(P,{x:30,z:37})>6){msg('ไปที่ประตูบ้านก่อน');return}
  if(bar){boxes.splice(boxes.indexOf(bar),1);sc.remove(bar.m);bar=null;P.wood+=2;msg('เอาไม้ที่ขวางออกแล้ว')}
  else if(P.wood>=2){P.wood-=2;bar=box(30,37,3.4,1.2,3,PM);msg('<i class="ic i-wood"></i> ขวางประตูแล้ว ซอมบี้เข้ามาไม่ได้!')}else msg('ต้องมีไม้ 2 ชิ้น')};
@@ -99,7 +122,7 @@ function hackGame(done){document.exitPointerLock&&document.exitPointerLock();let
 // ---------- ยิง ----------
 const dv=new T.Vector3();
 function shoot(){if(!P.gun||P.car||P.rel>0||fcd>0)return;const g=GUN[P.gun];if(P.mag<=0){msg('กระสุนหมด กด R');fcd=.4;return}
- P.mag--;fcd=g.cd;noiseT=3;shotSnd(P.gun=='rifle');const gu=$('gun');gu.classList.add('k');setTimeout(()=>gu.classList.remove('k'),80);
+ P.mag--;fcd=g.cd;noiseT=3;shotSnd(P.gun);const gu=$('gun');gu.classList.add('k');setTimeout(()=>gu.classList.remove('k'),80);
  cam.getWorldDirection(dv);let best=null,bt=80;
  Z.forEach(q=>{const vx=q.x-cam.position.x,vy=1.2-cam.position.y,vz=q.z-cam.position.z,t=vx*dv.x+vy*dv.y+vz*dv.z;if(t<0||t>=bt)return;const a=vx-dv.x*t,b=vy-dv.y*t,c=vz-dv.z*t;if(Math.hypot(a,b*.6,c)<.8){best=q;bt=t}});
  const sv=svRay(dv,best?bt:80);if(sv){hurtSV(sv.s,g.dmg);best=null}if(best&&free(cam.position.x+dv.x*bt*.5,cam.position.z+dv.z*bt*.5,0)){best.hp-=g.dmg;best.hit=.25;best.aw=1;best.wt=6;best.wx=P.x;best.wz=P.z;best.x+=dv.x*.5;best.z+=dv.z*.5;if(best.hp<=0){kills++;kill(Z.indexOf(best))}}}
@@ -107,18 +130,18 @@ function kill(i){corpse(Z[i]);sc.remove(Z[i].s);Z.splice(i,1)}
 function die(){onDie();dead=1;document.exitPointerLock&&document.exitPointerLock();document.body.classList.remove('playing');const s=$('story');s.className='dead';s.style.display='flex';$('sb').innerHTML='<div class=skull>YOU DIED</div><h1>คุณตายแล้ว</h1><p>รอดชีวิตมาได้ <b>'+Math.floor(tm/288)+'</b> วัน</p><button onclick="location.reload()">เริ่มใหม่</button>'}
 // ---------- เกมลูป ----------
 function update(dt){tm+=dt;fcd-=dt;const h=(7+tm/12)%24,d=cl(.5+.9*Math.cos((h-13)/24*2*PI),0,1),night=h>=19||h<5.5;
- const sky=new T.Color(0x050818).lerp(new T.Color(0x87ceeb),d);sc.background=sky;sc.fog.color=sky;amb.intensity=.3+.7*d;sun.intensity=.6*d;
+ const sky=new T.Color(0x050818).lerp(new T.Color(0x87ceeb),d);sc.background=sky;sc.fog.color=sky;amb.intensity=.3+.5*d;sun.intensity=1.0*d;
  for(const k in SM)SM[k].color.setScalar(.3+.7*d);
- P.food-=dt*.3;if(P.food<=0){P.food=0;P.hp-=dt*2}if(P.hp<=0)die();
+ P.food-=dt*.3*HGM;if(P.food<=0){P.food=0;P.hp-=dt*2}if(P.hp<=0)die();
  if(P.rel>0){P.rel-=dt;if(P.rel<=0){const g=GUN[P.gun],n=Math.min(P.res,g.n-P.mag);P.mag+=n;P.res-=n}}
  if(P.car)drive(dt);else walk(dt);
  car.position.set(C.x,0,C.z);car.rotation.y=C.rot;car.visible=true;
  if(keys.Mouse0)shoot();const aim=keys.Mouse2&&!P.car;cam.fov+=((aim?45:75)-cam.fov)*.2;cam.updateProjectionMatrix();const rl=P.rel>0;$('gun').classList.toggle('a',!!aim&&!rl);if(P.gun)gunImg(aim,rl);
  if(!P.car)for(let i=I.length-1;i>=0;i--){const o=I[i];if(dist(P,o)>1.8)continue;let m='';
-  if(o.t=='pistol'||o.t=='rifle'){pickGun(o.t);m='<i class="ic i-gun"></i> เก็บปืน'}
+  if(o.t=='pistol'||o.t=='rifle'||o.t=='mp5'){pickGun(o.t);m='<i class="ic i-gun"></i> เก็บปืน'}
   else if(o.t=='ammo'){P.bag.ammo++;m='<i class="ic i-box"></i> เก็บกระสุนเข้ากระเป๋า (กด I)'}else if(o.t=='food'){P.bag.food++;m='<i class="ic i-food"></i> เก็บอาหารเข้ากระเป๋า (กด I)'}else if(o.t=='med'){P.bag.med=(P.bag.med||0)+1;m='<i class="ic i-med"></i> เก็บชุดปฐมพยาบาล (กด I)'}else{P.wood++;m='<i class="ic i-wood"></i> เก็บไม้'}
   msg(m);sfx('pick');sc.remove(o.s);I.splice(i,1)}
- spT-=dt;if(night&&Z.length<14&&spT<=0){spT=1.5;const a=R()*PI*2,r=25+R()*20,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;if(free(x,z,1)){const s=new T.Sprite(SM.zombie);s.center.set(.5,0);s.scale.set(2.4*TX.zombie.asp,2.4,1);sc.add(s);Z.push(mkZ(s,x,z))}}
+ spT-=dt;if(night&&Z.length<ZCAP&&spT<=0){spT=ZINT;const a=R()*PI*2,r=25+R()*20,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;if(free(x,z,1)){const s=new T.Sprite(SM.zombie);s.center.set(.5,0);s.scale.set(2.4*TX.zombie.asp,2.4,1);sc.add(s);Z.push(mkZ(s,x,z))}}
  zombiesUpdate(dt,night);svUpdate(dt,night);tagsUpdate();evUpdate(dt,night);
  }
 function walk(dt){const sp=[3.2,1.6,.8][P.st]*(keys.ShiftLeft&&P.st==0?1.9:1),f=(keys.KeyW?1:0)-(keys.KeyS?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),s=Math.sin(P.yaw),c=Math.cos(P.yaw),n=Math.hypot(f,r)||1;

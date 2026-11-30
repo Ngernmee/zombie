@@ -5,13 +5,13 @@ function spawnSV(x,z){const g=R()<.5?'man':'woman',s=new T.Sprite(SM[g+'_idle'])
 for(let i=0,n=0;n<30&&i<500;i++){const c=R();let x,z;if(c<.4){const k=((R()*7|0)-3)*60;if(R()<.5){x=k+(R()-.5)*8;z=(R()-.5)*400}else{x=(R()-.5)*400;z=k+(R()-.5)*8}}else if(c<.8){const v=villages[R()*3|0];x=v[0]+(R()-.5)*140;z=v[1]+(R()-.5)*140}else{x=(R()-.5)*1900;z=4}if(free(x,z,1.5)){spawnSV(x,z);n++}}
 // ---- อาวุธ ----
 function equip(t){if(!P.have[t]||P.gun==t)return;if(P.gun)P.mags[P.gun]=P.mag;P.gun=t;P.mag=P.mags[t];P.rel=0;$('gun').style.display=P.car?'none':'block';snd(300,.08,'square',.05)}
-function pickGun(t){const f=!P.have[t];P.have[t]=1;if(f){P.mags[t]=GUN[t].n;P.res+=12}else P.bag.ammo=Math.min(30,P.bag.ammo+1);if(!P.gun)equip(t)}
-once.Digit1=()=>equip('pistol');once.Digit2=()=>equip('rifle');
-addEventListener('wheel',e=>{if(started&&!busy&&!P.car&&P.have.pistol&&P.have.rifle)equip(P.gun=='rifle'?'pistol':'rifle')});
+function pickGun(t){const f=!P.have[t];P.have[t]=1;if(f){P.mags[t]=GUN[t].n;P.res+=t=='mp5'?30:12}else P.bag.ammo=Math.min(30,P.bag.ammo+1);if(!P.gun)equip(t)}
+once.Digit1=()=>equip('pistol');once.Digit2=()=>equip('rifle');once.Digit4=()=>equip('mp5');const gunCycle=()=>{const l=['pistol','rifle','mp5'].filter(k=>P.have[k]);if(l.length<2)return;const i=l.indexOf(P.gun);equip(l[(i+1)%l.length])};
+addEventListener('wheel',e=>{if(started&&!busy&&!P.car)gunCycle()});
 // ---- UI ----
 document.body.insertAdjacentHTML('beforeend',`<div id="tags"></div><div id="wbar" class="gl"><div class="ws" data-g="pistol"><img src="${A.pistol.src}"><b>1</b><small></small></div><div class="ws" data-g="rifle"><img src="${A.rifle.src}"><b>2</b><small></small></div><div class="ws" id="wbg"><span><i class="ic i-bag"></i></span><b>I</b></div></div>
 <div id="bag"><div class="bh"><h2><i class="ic i-bag"></i> กระเป๋า</h2><button id="bx"><i class="ic i-close"></i></button></div><div id="bg"></div><div class="bf">คลิกเลือกไอเทม · <b>คลิกขวา</b> = ใช้ / ให้ของ · I ปิด</div></div><div id="cm"><button data-a="use"><i class="ic i-hand"></i> ใช้</button><button data-a="give"><i class="ic i-gift"></i> ให้ของ</button></div>`);
-$('hint').insertAdjacentHTML('beforeend','<div><kbd>I</kbd> กระเป๋า <kbd>1</kbd><kbd>2</kbd> สลับปืน <kbd>G</kbd> ให้อาหาร</div>');
+$('hint').insertAdjacentHTML('beforeend','<div><kbd>I</kbd> กระเป๋า <kbd>1</kbd><kbd>2</kbd><kbd>4</kbd> สลับปืน <kbd>G</kbd> ให้อาหาร</div>');
 document.querySelectorAll('#wbar .ws[data-g]').forEach(e=>e.onclick=()=>equip(e.dataset.g));$('wbg').onclick=()=>bagOpen()?closeBag():openBag();
 const bagOpen=()=>$('bag').style.display=='block',ITM=[['food','อาหาร',A.food.src],['ammo','กระสุน',A.ammo.src],['wood','ไม้',A.wood.src]],cnt=k=>k=='wood'?P.wood:P.bag[k];let selK=null;
 function renderBag(){let h='';const it=ITM.filter(i=>cnt(i[0])>0);for(let i=0;i<12;i++){const t=it[i];h+=t?`<div class="sl${selK==t[0]?' sel':''}" data-k="${t[0]}" title="${t[1]}"><img src="${t[2]}"><b>${cnt(t[0])}</b><small>${t[1]}</small></div>`:'<div class="sl em"></div>'}$('bg').innerHTML=h}
@@ -32,7 +32,7 @@ $('cm').onclick=e=>{const a=e.target.dataset.a,k=selK;$('cm').style.display='non
 once.KeyG=()=>{const s=nearSV(6);if(!s)return msg('ไม่มีคนรอดชีวิตอยู่ใกล้ๆ');if(s.fed)return msg(s.nm+' อิ่มแล้ว');if(P.bag.food<1)return msg('ไม่มีอาหารในกระเป๋า');feed(s)};
 // ---- ตรวจสายตา / ซอมบี้ ----
 function los(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/3);for(let i=1;i<n;i++){const x=ax+(bx-ax)*i/n,z=az+(bz-az)*i/n;for(const b of boxes){if(!b.m)continue;if(b.tall===undefined)b.tall=b.m.geometry.parameters.height>2.5;if(b.tall&&x>b.x1&&x<b.x2&&z>b.z1&&z<b.z2)return false}}return true}
-function zombiesUpdate(dt,night){noiseT-=dt;const tg=P.car?C:P,mv=keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD,rd=P.car?34+Math.abs(C.v):20*(P.st==1?.55:P.st==2?.3:1)*(keys.ShiftLeft&&P.st==0&&mv?1.7:1);
+function zombiesUpdate(dt,night){noiseT-=dt;const tg=P.car?C:P,mv=keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD,rd=P.car?34+Math.abs(C.v):20*DET*(P.st==1?.55:P.st==2?.3:1)*(keys.ShiftLeft&&P.st==0&&mv?1.7:1);
  for(let i=Z.length-1;i>=0;i--){const q=Z[i],dx=tg.x-q.x,dz=tg.z-q.z,dd=Math.hypot(dx,dz)||1;
   if(!night){q.hp-=dt*.8;if(q.hp<=0){kill(i);continue}}if(dd>110){kill(i);continue}
   if(P.car&&Math.abs(C.v)>6&&dd<2.5){kill(i);snd(70,.2,'sawtooth',.15);continue}
@@ -42,8 +42,8 @@ function zombiesUpdate(dt,night){noiseT-=dt;const tg=P.car?C:P,mv=keys.KeyW||key
   else{let b=null,bd=14;SV.forEach(s=>{const d=Math.hypot(s.x-q.x,s.z-q.z);if(d<(s.m=='h'?6:bd)&&d<bd&&los(q.x,q.z,s.x,s.z)){bd=d;b=s}});
    if(b){gx=b.x;gz=b.z;sp=2.6;if(bd<1.4)b.hp-=1.2*dt}else{q.t=(q.t||0)-dt;if(q.t<=0){q.t=3+R()*5;q.gx=q.x+(R()-.5)*24;q.gz=q.z+(R()-.5)*24;q.idle=R()<.4}if(!q.idle&&q.gx!=null&&Math.hypot(q.gx-q.x,q.gz-q.z)>1){gx=q.gx;gz=q.gz;sp=.8}}}
   if(sp){const mx=gx-q.x,mz=gz-q.z,md=Math.hypot(mx,mz)||1;q.x+=mx/md*sp*dt;q.z+=mz/md*sp*dt;push(q,.5)}
-  if(q.aw&&dd<(P.car?2.6:1.4))P.hp-=(P.car?6:14)*(q.ty=='tank'?1.7:1)*dt;
-  if(q.hit>0){q.hit-=dt;q.s.material=SM.zombie_hit}else if(q.s.material!==SM.zombie)q.s.material=SM.zombie;q.s.position.set(q.x,sp?Math.abs(Math.sin(tm*8+i))*.12:0,q.z)}}
+  if(q.aw&&dd<(P.car?2.6:1.4))P.hp-=(P.car?6:14)*(q.ty=='tank'?1.7:1)*DM*dt;
+  if(q.hit>0){q.hit-=dt;if(q.ph>0)q.ph-=dt;q.s.material=q.ph>0?SM.zombie_punch:SM.zombie_hit}else if(q.s.material!==SM.zombie)q.s.material=SM.zombie;q.s.position.set(q.x,sp?Math.abs(Math.sin(tm*8+i))*.12:0,q.z)}}
 // ---- คนรอดชีวิต ----
 function svUpdate(dt,night){const dusk=night||((7+tm/12)%24)>=18;
  for(let i=SV.length-1;i>=0;i--){const s=SV[i];if(s.hp<=0){sc.remove(s.s);SV.splice(i,1);if(s.fr)msg('<i class="ic i-heart"></i> '+s.nm+' ถูกซอมบี้กัดตาย');continue}

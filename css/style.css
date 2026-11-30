@@ -267,3 +267,23 @@ body.incar #wbar{display:none}
 #gun.a{width:calc(min(30vw,230px)*var(--gk,1));height:calc(32vh*var(--gk,1))}
 .mobile #gun{width:calc(min(38vw,310px)*var(--gk,1));height:calc(28vh*var(--gk,1))}
 .mobile #gun.a{width:calc(min(24vw,180px)*var(--gk,1));height:calc(24vh*var(--gk,1));bottom:-3vh;opacity:.88}
+.i-full{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z'/%3E%3C/svg%3E")}
+#game:after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 140px #0007}
+body:not(.mobile) #game canvas{filter:saturate(1.12) contrast(1.05)}
+#fsb{position:fixed;top:8px;left:56px;z-index:35;width:38px;height:38px;border-radius:50%;border:1px solid #ffffff55;background:#0a0d17aa;color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+#rot{display:none;position:fixed;inset:0;z-index:80;background:#000e;color:#fff;font:600 20px Kanit;align-items:center;justify-content:center;text-align:center;padding:30px}
+@media (orientation:portrait){.mobile #rot{display:flex}}
+html,body{width:100%;height:100%;overscroll-behavior:none}
+#opts{display:flex;flex-direction:column;gap:8px;margin-top:3vh;align-items:center}
+.og{display:flex;align-items:center;gap:6px;background:#0a0d17b0;border:1px solid #ffffff22;border-radius:12px;padding:6px 8px}
+.og span{color:#9ab;font:500 13px Kanit;margin:0 6px 0 4px}
+.og button{padding:7px 14px;font:600 14px Kanit;color:#cfd6e6;background:#1b2133;border:1px solid #ffffff22;border-radius:8px;cursor:pointer}
+.og button.on{background:linear-gradient(#c0262c,#7a0f14);color:#fff;border-color:#ff6b6b}
+#qb{position:fixed;top:8px;left:104px;z-index:35;height:38px;padding:0 12px;border-radius:19px;border:1px solid #ffffff55;background:#0a0d17aa;color:#fff;font:500 13px Kanit;cursor:pointer}
+body.lowq #game canvas{filter:none!important}body.lowq #game:after{display:none}
+
+#ab{position:fixed;top:8px;left:210px;z-index:35;height:38px;padding:0 12px;border-radius:19px;border:1px solid #ffffff55;background:#0a0d17aa;color:#fff;font:500 13px Kanit;cursor:pointer}
+#ab.off{color:#9ab;border-color:#ffffff30}
+
+#gun.rl{animation:mp5rl 1.7s ease-in-out}
+@keyframes mp5rl{0%{transform:translateY(0)}18%{transform:translateY(40%) rotate(6deg)}80%{transform:translateY(40%) rotate(6deg)}100%{transform:translateY(0)}}

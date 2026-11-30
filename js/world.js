@@ -1,7 +1,7 @@
 // ===== โลกเพิ่มเติม: ทะเล แม่น้ำ สะพาน ภูเขา ทางด่วน สะพานลอย ท่าเรือ ฯลฯ + เสียงปืน =====
 const WF=[],OV=[],NAMES=[['ทะเลตะวันออก',1210,-250],['ทะเลใต้',-300,1260],['เทือกเขาเหนือ',-250,-1290],['เทือกเขาตะวันตก',-1300,-120],['แม่น้ำ',-560,-450],['ท่าเรือ',960,-40],['เขตอุตสาหกรรม',830,290],['ทะเลสาบ',-850,300]];
-const SH=[],SK=[];for(let i=0;i<6;i++){const a=new Audio('assets/audio/shot.mp3');a.preload='auto';a.volume=.75;SH.push(a);const k=new Audio('assets/audio/ak_shoot.mp3');k.preload='auto';k.volume=.85;SK.push(k)}let shi=0;
-function shotSnd(rifle){try{const a=(rifle?SK:SH)[shi++%6];a.currentTime=0;a.play().catch(()=>{})}catch(e){}}
+const SH=[],SK=[],SM5=[];for(let i=0;i<8;i++){const m=new Audio('assets/audio/mp5_shoot.mp3');m.preload='auto';m.volume=.8;SM5.push(m)}for(let i=0;i<6;i++){const a=new Audio('assets/audio/shot.mp3');a.preload='auto';a.volume=.75;SH.push(a);const k=new Audio('assets/audio/ak_shoot.mp3');k.preload='auto';k.volume=.85;SK.push(k)}let shi=0;
+function shotSnd(g){try{const m5=g=='mp5',a=(m5?SM5:g?SK:SH)[shi++%(m5?8:6)];a.currentTime=0;a.play().catch(()=>{})}catch(e){}}
 function roadBand(x,z){return Math.abs(x)<14||(Math.abs(z)<14&&x<990)||(Math.abs(x+700)<430&&Math.abs(z+950)<150)}
 function hgt(x,z){let h=0;for(const o of OV){const u=o.a?x-o.x:z-o.z,v=o.a?z-o.z:x-o.x;if(Math.abs(v)<1.9){const a=Math.abs(u);if(a<=12)h=Math.max(h,5.8);else if(a<=24)h=Math.max(h,5.8*(24-a)/12)}}return h}
 function drawWF(x){for(const f of WF){x.fillStyle=f.c;if(f.r){x.beginPath();x.arc(f.x,f.z,f.r,0,7);x.fill()}else x.fillRect(f.x1,f.z1,f.x2-f.x1,f.z2-f.z1)}}
@@ -63,7 +63,7 @@ function buildWorld(){
  for(let i=0;i<80;){const x=(R()-.5)*2700,z=(R()-.5)*2400,r=1+R()*3;if(!okp(x,z,r))continue;const m=new T.Mesh(new T.DodecahedronGeometry(r,0),new T.MeshLambertMaterial({color:0x8a8d92}));m.position.set(x,r*.5,z);m.rotation.set(R(),R(),R());sc.add(m);if(r>2)solid(x,z,r*1.4,r*1.4);i++}
  for(let i=0;i<240;){const x=(R()-.5)*2700,z=(R()-.5)*2400;if(!okp(x,z,2))continue;const s=new T.Sprite(SM.tree),h=1.6+R()*1.4;s.center.set(.5,0);s.scale.set(h*TX.tree.asp,h,1);s.position.set(x,0,z);sc.add(s);i++}
  buildExtra();}
-function worldItems(){scatter('rifle',2,-640,-870,140);scatter('pistol',3,-640,-870,140);scatter('ammo',6,-640,-870,140);scatter('med',3,-640,-870,140);scatter('food',3,-640,-870,140);HAM.forEach(h=>{if(R()<.7)scatter('food',2,h.x,h.z,60);scatter('ammo',2,h.x,h.z,60);if(R()<.4)scatter('med',1,h.x,h.z,60)});scatter('pistol',3,830,300,200);scatter('rifle',3,830,300,200);scatter('ammo',8,830,300,200);scatter('food',6,830,300,200);scatter('wood',3,830,300,200)}
+function worldItems(){scatter('mp5',2,-640,-870,140);scatter('mp5',2,830,300,200);scatter('rifle',2,-640,-870,140);scatter('pistol',3,-640,-870,140);scatter('ammo',6,-640,-870,140);scatter('med',3,-640,-870,140);scatter('food',3,-640,-870,140);HAM.forEach(h=>{if(R()<.7)scatter('food',2,h.x,h.z,60);scatter('ammo',2,h.x,h.z,60);if(R()<.4)scatter('med',1,h.x,h.z,60)});scatter('pistol',3,830,300,200);scatter('rifle',3,830,300,200);scatter('ammo',8,830,300,200);scatter('food',6,830,300,200);scatter('wood',3,830,300,200)}
 // ===== ปั๊มน้ำมันสไตล์ปั๊มจริง (หลังคาขาว-น้ำเงินแถบแดง เสาขาว ตู้จ่ายน้ำมัน ร้านสะดวกซื้อ) =====
 const HAM=[],STN=[];
 let PTX=null;function pumpTex(){if(!PTX){const c=document.createElement('canvas');c.width=256;c.height=160;const x=c.getContext('2d');x.fillStyle='#050a0e';x.fillRect(0,0,256,160);x.fillStyle='#0b1a12';x.fillRect(10,10,236,140);x.fillStyle='#3dff8a';x.font='bold 22px monospace';x.fillText('GASOHOL 95',20,38);x.font='bold 66px monospace';x.fillText('38.50',20,100);x.font='bold 20px monospace';x.fillText('THB / LITRE',20,134);x.fillStyle='#ffd23d';x.font='bold 18px monospace';x.fillText('0.00 L',170,134);PTX=new T.CanvasTexture(c)}return PTX}
@@ -107,8 +107,8 @@ function buildExtra(){
  rd(476,7,484,300);rd(-524,-380,-516,-7);rd(-520,-384,-7,-376);rd(7,-704,200,-696);
  const hn=[0xc9b27c,0xb9855a,0x9aa7b5,0xd4c4a0];
  for(let h=0,n=0;n<10&&h<400;h++){const cx=(R()-.5)*2400,cz=(R()-.5)*2200;if(!okp(cx,cz,50))continue;n++;HAM.push({x:cx,z:cz});WF.push({c:'#b3a47d',x:cx,z:cz,r:34});
-  for(let i=0,k=4+R()*4|0;i<k;i++){const x=cx+(R()-.5)*70,z=cz+(R()-.5)*70;if(free(x,z,7))box(x,z,6+R()*3,6+R()*3,3.5+R()*2.5,Mt(new T.Color(hn[R()*4|0]),TX.wall))}}
- for(let i=0,n=0;n<50&&i<500;i++){const a=R()*6.28,d=270+R()*150,x=Math.cos(a)*d,z=Math.sin(a)*d;if(!free(x,z,8)||roadBand(x,z)||Math.abs(z+450)<70)continue;n++;box(x,z,7+R()*3,7+R()*3,4+R()*3,Mt(new T.Color(hn[R()*4|0]),TX.wall))}
+  for(let i=0,k=4+R()*4|0;i<k;i++){const x=cx+(R()-.5)*70,z=cz+(R()-.5)*70;if(free(x,z,9))house(x,z,9+R()*3,8+R()*3,new T.Color(hn[R()*4|0]))}}
+ for(let i=0,n=0;n<50&&i<500;i++){const a=R()*6.28,d=270+R()*150,x=Math.cos(a)*d,z=Math.sin(a)*d;if(!free(x,z,9)||roadBand(x,z)||Math.abs(z+450)<70)continue;n++;house(x,z,9+R()*4,8+R()*3,new T.Color(hn[R()*4|0]))}
  const dm=new T.Object3D(),pts=[];for(let t=-1250;t<=1050;t+=50)[-9,9].forEach(s=>{pts.push([s,t,0]);if(t<950)pts.push([t,s,1])});
  const ok=pts.filter(p=>!(p[2]==0&&Math.abs(p[1]+450)<60)&&!OV.some(o=>Math.hypot(o.x-p[0],o.z-p[1])<16)&&!STN.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<24)),
   P1=new T.InstancedMesh(new T.BoxGeometry(.3,7,.3),Mt(0x555a62),ok.length),P2=new T.InstancedMesh(new T.BoxGeometry(1.6,.25,.6),new T.MeshBasicMaterial({color:0xfff0c0}),ok.length);
