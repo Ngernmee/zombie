@@ -22,3 +22,4 @@ TX.crate=imgTex('crate');SM.crate=new THREE.SpriteMaterial({map:TX.crate,fog:tru
 TX.zdead=imgTex('zdead');SM.zdead=new THREE.SpriteMaterial({map:TX.zdead,fog:true,alphaTest:.4});
 TX.zombie_punch=imgTex('zombie_punch');SM.zombie_punch=new THREE.SpriteMaterial({map:TX.zombie_punch,fog:true,alphaTest:.4});
 TX.mp5=imgTex('mp5');SM.mp5=new THREE.SpriteMaterial({map:TX.mp5,fog:true,alphaTest:.4});
+TX.shotgun=imgTex('shotgun');SM.shotgun=new THREE.SpriteMaterial({map:TX.shotgun,fog:true,alphaTest:.4});

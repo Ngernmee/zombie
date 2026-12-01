@@ -37,7 +37,7 @@ function house(x,z,w,d,col){
  HZ.push({x1:x-hw-1,z1:z-hd-1,x2:x+hw+1,z2:z+hd+1,dc,cx:x,cz:z});
  const n=2+(R()<.5)+(R()<.25);
  for(let k=0;k<n;k++){let lx=0,lz=0,ok=0;for(let q=0;q<14&&!ok;q++){lx=i1+1+R()*(i2-i1-2);lz=j1+1+R()*(j2-j1-2);ok=Math.hypot(lx-dc[0],lz-dc[1])>2.4&&F.every(f=>Math.hypot(lx-f[0],lz-f[1])>1.8)&&(px===null||Math.abs(lx-px)>1.3)}
-  if(!ok)continue;const r=R(),g=R();HL.push([r<.32?'food':r<.62?'ammo':r<.74?'wood':r<.92?'med':g<.55?'pistol':g<.8?'rifle':'mp5',lx,lz])}
+  if(!ok)continue;const r=R(),g=R();HL.push([r<.32?'food':r<.62?'ammo':r<.74?'wood':r<.92?'med':g<.42?'pistol':g<.62?'rifle':g<.8?'mp5':'shotgun',lx,lz])}
 }
 function push(o,r){for(const b of boxes){const cx=cl(o.x,b.x1,b.x2),cz=cl(o.z,b.z1,b.z2),dx=o.x-cx,dz=o.z-cz,d=Math.hypot(dx,dz);if(d<r){if(d<1e-4){o.x+=r;return 1}o.x+=dx/d*(r-d);o.z+=dz/d*(r-d);return 1}}return 0}
 TX.grass.repeat.set(700,700);const gr=new T.Mesh(new T.PlaneGeometry(2800,2800),Mt(0xffffff,TX.grass));gr.rotation.x=-PI/2;sc.add(gr);
@@ -65,20 +65,20 @@ pump(131,0);
 villages.forEach(v=>{for(let i=0;i<12;i++){const x=v[0]+(R()-.5)*120,z=v[1]+(R()-.5)*120;if(free(x,z,9))house(x,z,9+R()*4,8+R()*3,new T.Color().setHSL(.08,.4,.4+R()*.2))}});
 pump(villages[0][0]-70,villages[0][1]);pump(villages[1][0]+70,villages[1][1]);
 buildWorld();for(let i=0;i<650;i++){const x=(R()-.5)*2700,z=(R()-.5)*2700;if(Math.abs(x)<230&&Math.abs(z)<230||!free(x,z,3)||roadBand(x,z))continue;const s=new T.Sprite(SM.tree);s.center.set(.5,0);s.scale.set(7.5*TX.tree.asp,7.5,1);s.position.set(x,0,z);sc.add(s);TREES.push(x,z)}
-const IT={pistol:.55,rifle:.5,mp5:.55,ammo:.7,food:.6,wood:.5,med:.6};
+const IT={pistol:.55,rifle:.5,mp5:.55,shotgun:.42,ammo:.7,food:.6,wood:.5,med:.6};
 function addItem(t,x,z){const s=new T.Sprite(SM[t]);s.center.set(.5,0);s.scale.set(IT[t]*TX[t].asp,IT[t],1);s.position.set(x,.3,z);sc.add(s);I.push({t,s,x,z})}
 function scatter(t,n,cx,cz,rg){for(let i=0;i<n;){const x=cx+(R()-.5)*rg,z=cz+(R()-.5)*rg;if(!free(x,z,1.5))continue;addItem(t,x,z);i++}}
 scatter('pistol',8,0,0,420);scatter('rifle',5,0,0,420);scatter('ammo',25,0,0,420);scatter('food',30,0,0,420);scatter('wood',8,0,0,420);
 villages.forEach(v=>{scatter('pistol',3,v[0],v[1],140);scatter('rifle',2,v[0],v[1],140);scatter('ammo',8,v[0],v[1],140);scatter('food',10,v[0],v[1],140);scatter('wood',3,v[0],v[1],140)});
 scatter('food',60,0,0,2600);scatter('ammo',30,0,0,2600);scatter('pistol',10,0,0,2600);scatter('wood',10,0,0,2600);worldItems();
-HL.forEach(l=>addItem(l[0],l[1],l[2]));scatter('mp5',4,0,0,420);villages.forEach(v=>scatter('mp5',1,v[0],v[1],140));scatter('mp5',6,0,0,2600);addItem('wood',27,27);addItem('wood',33,27);addItem('food',27,33);addItem('pistol',33,33);
+HL.forEach(l=>addItem(l[0],l[1],l[2]));scatter('shotgun',4,0,0,420);villages.forEach(v=>scatter('shotgun',1,v[0],v[1],140));scatter('shotgun',6,0,0,2600);scatter('mp5',4,0,0,420);villages.forEach(v=>scatter('mp5',1,v[0],v[1],140));scatter('mp5',6,0,0,2600);addItem('wood',27,27);addItem('wood',33,27);addItem('food',27,33);addItem('pistol',33,33);
 const C={x:30,z:48,rot:PI,v:0,fuel:25,on:0},car=new T.Group();
 [[2.2,.9,4.4,0,.7,0,0xc0392b],[1.9,.7,2.2,0,1.5,.3,0x2c3e50]].forEach(a=>{const m=new T.Mesh(new T.BoxGeometry(a[0],a[1],a[2]),Mt(a[6]));m.position.set(a[3],a[4],a[5]);car.add(m)});
 [[-1.1,-1.5],[1.1,-1.5],[-1.1,1.5],[1.1,1.5]].forEach(a=>{const w=new T.Mesh(new T.CylinderGeometry(.45,.45,.4,8),Mt(0x111));w.rotation.z=PI/2;w.position.set(a[0],.45,a[1]);car.add(w)});
 buildCarModel(car);sc.add(car);
 // ---------- ผู้เล่น ----------
-const P={x:30,z:30,yaw:PI,pit:0,j:0,vy:0,y:1.7,st:0,hp:100,food:100,gun:null,mag:0,res:0,wood:0,car:0,rel:0,bag:{food:1,ammo:0},have:{pistol:0,rifle:0,mp5:0},mags:{pistol:0,rifle:0,mp5:0}};
-const GUN={pistol:{n:12,dmg:1,cd:.35},rifle:{n:30,dmg:2,cd:.12},mp5:{n:30,dmg:1,cd:.085,rl:1.8}};
+const P={x:30,z:30,yaw:PI,pit:0,j:0,vy:0,y:1.7,st:0,hp:100,food:100,gun:null,mag:0,res:0,wood:0,car:0,rel:0,bag:{food:1,ammo:0},have:{pistol:0,rifle:0,mp5:0,shotgun:0},mags:{pistol:0,rifle:0,mp5:0,shotgun:0},lg:[]};
+const GUN={pistol:{n:12,dmg:1,cd:.35},rifle:{n:30,dmg:2,cd:.12},mp5:{n:30,dmg:1,cd:.085,rl:1.8},shotgun:{n:6,dmg:1,cd:.95,rl:2.1,pel:8,spr:.075,rng:32}};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 addEventListener('mousemove',e=>{if(document.pointerLockElement&&!busy&&!P.car){P.yaw-=e.movementX*.0022;P.pit=cl(P.pit-e.movementY*.0022,-1.4,1.4)}});
 addEventListener('mousedown',e=>{if(!started||dead||mobile||busy||mapOpen)return;if(!document.pointerLockElement)rd.domElement.requestPointerLock();else press('Mouse'+e.button,1)});
@@ -87,7 +87,7 @@ let lt=null;const cv=rd.domElement;
 cv.addEventListener('touchstart',e=>{const t=e.changedTouches[0];lt={id:t.identifier,x:t.clientX,y:t.clientY}});
 cv.addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(lt&&t.identifier==lt.id&&!busy&&!P.car){P.yaw-=(t.clientX-lt.x)*.006;P.pit=cl(P.pit-(t.clientY-lt.y)*.006,-1.4,1.4);lt.x=t.clientX;lt.y=t.clientY}});
 once.Space=()=>{if(!P.car&&P.j==0&&P.st==0)P.vy=6};once.KeyC=()=>{P.st=P.st==1?0:1};once.KeyZ=()=>{P.st=P.st==2?0:2};
-once.KeyR=()=>{if(P.gun&&P.rel<=0&&P.res>0&&P.mag<GUN[P.gun].n){P.rel=GUN[P.gun].rl||1.2;msg('<i class="ic i-reload"></i> กำลังรีโหลด...');sfx(({rifle:'reload_ak',mp5:'reload_mp5'})[P.gun]||'reload_pistol')}};
+once.KeyR=()=>{if(P.gun&&P.rel<=0&&P.res>0&&P.mag<GUN[P.gun].n){P.rel=GUN[P.gun].rl||1.2;msg('<i class="ic i-reload"></i> กำลังรีโหลด...');(P.gun=='shotgun'?shotReload():sfx(({rifle:'reload_ak',mp5:'reload_mp5'})[P.gun]||'reload_pistol'))}};
 once.KeyB=()=>{if(dist(P,{x:30,z:37})>6){msg('ไปที่ประตูบ้านก่อน');return}
  if(bar){boxes.splice(boxes.indexOf(bar),1);sc.remove(bar.m);bar=null;P.wood+=2;msg('เอาไม้ที่ขวางออกแล้ว')}
  else if(P.wood>=2){P.wood-=2;bar=box(30,37,3.4,1.2,3,PM);msg('<i class="ic i-wood"></i> ขวางประตูแล้ว ซอมบี้เข้ามาไม่ได้!')}else msg('ต้องมีไม้ 2 ชิ้น')};
@@ -123,7 +123,7 @@ function hackGame(done){document.exitPointerLock&&document.exitPointerLock();let
 const dv=new T.Vector3();
 function shoot(){if(!P.gun||P.car||P.rel>0||fcd>0)return;const g=GUN[P.gun];if(P.mag<=0){msg('กระสุนหมด กด R');fcd=.4;return}
  P.mag--;fcd=g.cd;noiseT=3;shotSnd(P.gun);const gu=$('gun');gu.classList.add('k');setTimeout(()=>gu.classList.remove('k'),80);
- cam.getWorldDirection(dv);let best=null,bt=80;
+ cam.getWorldDirection(dv);if(P.gun=='shotgun'){shotgunBlast(g);return}let best=null,bt=80;
  Z.forEach(q=>{const vx=q.x-cam.position.x,vy=1.2-cam.position.y,vz=q.z-cam.position.z,t=vx*dv.x+vy*dv.y+vz*dv.z;if(t<0||t>=bt)return;const a=vx-dv.x*t,b=vy-dv.y*t,c=vz-dv.z*t;if(Math.hypot(a,b*.6,c)<.8){best=q;bt=t}});
  const sv=svRay(dv,best?bt:80);if(sv){hurtSV(sv.s,g.dmg);best=null}if(best&&free(cam.position.x+dv.x*bt*.5,cam.position.z+dv.z*bt*.5,0)){best.hp-=g.dmg;best.hit=.25;best.aw=1;best.wt=6;best.wx=P.x;best.wz=P.z;best.x+=dv.x*.5;best.z+=dv.z*.5;if(best.hp<=0){kills++;kill(Z.indexOf(best))}}}
 function kill(i){corpse(Z[i]);sc.remove(Z[i].s);Z.splice(i,1)}
@@ -137,8 +137,8 @@ function update(dt){tm+=dt;fcd-=dt;const h=(7+tm/12)%24,d=cl(.5+.9*Math.cos((h-1
  if(P.car)drive(dt);else walk(dt);
  car.position.set(C.x,0,C.z);car.rotation.y=C.rot;car.visible=true;
  if(keys.Mouse0)shoot();const aim=keys.Mouse2&&!P.car;cam.fov+=((aim?45:75)-cam.fov)*.2;cam.updateProjectionMatrix();const rl=P.rel>0;$('gun').classList.toggle('a',!!aim&&!rl);if(P.gun)gunImg(aim,rl);
- if(!P.car)for(let i=I.length-1;i>=0;i--){const o=I[i];if(dist(P,o)>1.8)continue;let m='';
-  if(o.t=='pistol'||o.t=='rifle'||o.t=='mp5'){pickGun(o.t);m='<i class="ic i-gun"></i> เก็บปืน'}
+ if(!P.car)for(let i=I.length-1;i>=0;i--){const o=I[i];if(dist(P,o)>1.8){if(o.decl&&dist(P,o)>3)o.decl=0;continue}if(o.decl)continue;let m='';
+  if(o.t=='pistol'||o.t=='rifle'||o.t=='mp5'||o.t=='shotgun'){if(!pickGun(o.t,o)){o.decl=1;continue}m='<i class="ic i-gun"></i> เก็บปืน'}
   else if(o.t=='ammo'){P.bag.ammo++;m='<i class="ic i-box"></i> เก็บกระสุนเข้ากระเป๋า (กด I)'}else if(o.t=='food'){P.bag.food++;m='<i class="ic i-food"></i> เก็บอาหารเข้ากระเป๋า (กด I)'}else if(o.t=='med'){P.bag.med=(P.bag.med||0)+1;m='<i class="ic i-med"></i> เก็บชุดปฐมพยาบาล (กด I)'}else{P.wood++;m='<i class="ic i-wood"></i> เก็บไม้'}
   msg(m);sfx('pick');sc.remove(o.s);I.splice(i,1)}
  spT-=dt;if(night&&Z.length<ZCAP&&spT<=0){spT=ZINT;const a=R()*PI*2,r=25+R()*20,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;if(free(x,z,1)){const s=new T.Sprite(SM.zombie);s.center.set(.5,0);s.scale.set(2.4*TX.zombie.asp,2.4,1);sc.add(s);Z.push(mkZ(s,x,z))}}

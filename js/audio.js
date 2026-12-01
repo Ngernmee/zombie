@@ -1,5 +1,5 @@
 // ===== เสียง: เมนู / เริ่มเกม / บรรยากาศ / ซอมบี้ / เก็บของ / รีโหลด / ตาย / กดปุ่ม =====
-const AUD={},AV={punch:.9,click:.5,pick:.7,start:.8,death:.9,zombie:.8,reload_ak:.85,reload_pistol:.85,reload_mp5:.9,menu:.5,amb:.22};
+const AUD={},AV={punch:.9,click:.5,pick:.7,start:.8,death:.9,zombie:.8,reload_ak:.85,reload_pistol:.85,reload_mp5:.9,shotgun_pump:.9,menu:.5,amb:.22};
 function sfx(n,v,rate){try{const pool=AUD[n]||(AUD[n]=[]);let a=pool.find(x=>x.paused||x.ended);if(!a&&pool.length<4){a=new Audio('assets/audio/'+n+'.mp3');pool.push(a)}if(!a)return;a.volume=Math.min(1,(v==null?1:v)*(AV[n]||1));a.playbackRate=rate||1;a.currentTime=0;a.play().catch(()=>{})}catch(e){}}
 function aloop(n){try{const a=AUD['L'+n]||(AUD['L'+n]=Object.assign(new Audio('assets/audio/'+n+'.mp3'),{loop:true}));a.volume=AV[n]||.5;a.play().catch(()=>{})}catch(e){}}
 function aunloop(n){const a=AUD['L'+n];if(a){a.pause();a.currentTime=0}}

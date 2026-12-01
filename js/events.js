@@ -8,15 +8,15 @@ for(let i=0,n=0;n<14&&i<600;i++){const x=(R()-.5)*2500,z=(R()-.5)*2300;if(!free(
  const t=new T.Mesh(new T.ConeGeometry(2.4,2.6,4),campMat([0x8a4b2a,0x2e6b4a,0x55608a][n%3]));t.position.set(x-3,1.3,z);t.rotation.y=.8;sc.add(t);
  const fb=new T.Mesh(new T.CylinderGeometry(.7,.9,.35,8),campMat(0x2a2a2a));fb.position.set(x+2,.17,z);sc.add(fb);const fl=new T.Mesh(new T.ConeGeometry(.5,1.3,6),new T.MeshBasicMaterial({color:0xff8a1f}));fl.position.set(x+2,.9,z);sc.add(fl);
  const cr=box(x+1,z+4,1.8,1.8,1.4,campMat(0x6b4a2a));WF.push({c:'#e0902a',x,z,r:9});
- scatter('food',2,x,z,16);scatter('ammo',2,x,z,16);scatter('wood',1,x,z,16);if(R()<.7)scatter('med',1,x,z,16);if(R()<.35)scatter(['pistol','rifle','mp5'][R()*3|0],1,x,z,16);if(R()<.6)spawnSV(x+5,z-4)}
+ scatter('food',2,x,z,16);scatter('ammo',2,x,z,16);scatter('wood',1,x,z,16);if(R()<.7)scatter('med',1,x,z,16);if(R()<.35)scatter(['pistol','rifle','mp5','shotgun'][R()*4|0],1,x,z,16);if(R()<.6)spawnSV(x+5,z-4)}
 scatter('med',25,0,0,500);scatter('med',20,0,0,2600);villages.forEach(v=>scatter('med',3,v[0],v[1],140));
-scatter('food',70,0,0,2600);scatter('ammo',45,0,0,2600);scatter('pistol',8,0,0,2600);scatter('rifle',8,0,0,2600);scatter('mp5',5,0,0,2600);scatter('wood',25,0,0,2600);
+scatter('food',70,0,0,2600);scatter('ammo',45,0,0,2600);scatter('pistol',8,0,0,2600);scatter('rifle',8,0,0,2600);scatter('mp5',5,0,0,2600);scatter('shotgun',4,0,0,2600);scatter('wood',25,0,0,2600);
 // UI: ฝน + เป้าหมาย
 document.body.insertAdjacentHTML('beforeend','<div id="rain"></div><div id="obj" class="gl"></div>');
 function win(){dead=1;document.exitPointerLock&&document.exitPointerLock();document.body.classList.remove('playing');const s=$('story');s.className='dead';s.style.display='flex';$('sb').innerHTML='<div class="skull" style="color:#5be36f">SURVIVED</div><h1>คุณรอดชีวิตครบ 7 วัน!</h1><p>เพื่อนที่รอด <b>'+SV.filter(o=>o.fr).length+'</b> คน · ฆ่าซอมบี้ <b>'+kills+'</b> ตัว</p><button onclick="location.reload()">เล่นอีกครั้ง</button>'}
 function airdrop(){let x,z;for(let i=0;i<30;i++){const a=R()*6.28,r=120+R()*220;x=cl(P.x+Math.cos(a)*r,-1300,1300);z=cl(P.z+Math.sin(a)*r,-1300,1300);if(free(x,z,8)&&!roadBand(x,z))break}
  boxes.push({x1:x-1.2,z1:z-1.2,x2:x+1.2,z2:z+1.2,hide:1});{const cs=new T.Sprite(SM.crate);cs.center.set(.5,0);cs.scale.set(2.6*TX.crate.asp,2.6,1);cs.position.set(x,0,z);sc.add(cs)}const p=new T.Mesh(new T.CylinderGeometry(.6,2.4,70,10),new T.MeshBasicMaterial({color:0xff4a3a,transparent:true,opacity:.4}));p.position.set(x,35,z);sc.add(p);setTimeout(()=>sc.remove(p),150000);
- ['rifle','pistol','mp5','ammo','ammo','ammo','food','food','med','med'].forEach(t=>addItem(t,x+(R()-.5)*9,z+(R()-.5)*9));WP.x=x;WP.z=z;WP.on=1;msg('<i class="ic i-box"></i> เครื่องบินทิ้งเสบียง! ดูควันแดงและหมุดบนแผนที่')}
+ ['rifle','pistol','mp5','shotgun','ammo','ammo','ammo','food','food','med','med'].forEach(t=>addItem(t,x+(R()-.5)*9,z+(R()-.5)*9));WP.x=x;WP.z=z;WP.on=1;msg('<i class="ic i-box"></i> เครื่องบินทิ้งเสบียง! ดูควันแดงและหมุดบนแผนที่')}
 function evUpdate(dt,night){zSnd(dt);rainT-=dt;if(rainT<=0){rain=!rain;rainT=rain?50+R()*40:90+R()*90;$('rain').style.opacity=rain?.6:0;if(rain)msg('<i class="ic i-rain"></i> ฝนเริ่มตก ทัศนวิสัยแย่ลง')}
  sc.fog.far+=((rain?330:FOGF)-sc.fog.far)*Math.min(1,dt*.5);dropT-=dt;if(dropT<=0&&!night){dropT=150+R()*60;airdrop()}
  const day=1+Math.floor(tm/288);if(day>=8&&!won)giveKey();

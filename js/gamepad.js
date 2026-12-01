@@ -1,7 +1,7 @@
 // ===== รองรับจอย Xbox / Gamepad =====
 var GPS=0;const GPK={},GPB={};let gpLast=performance.now(),gpOn=0;
 const gpKey=(c,v)=>{if(GPK[c]!==v){GPK[c]=v;press(c,v)}},gpTap=c=>{press(c,1);press(c,0)};
-function gpCycle(d){const o=['pistol','rifle','mp5','fist'].filter(k=>k=='fist'||P.have[k]),cur=P.gun||'fist';equip(o[(o.indexOf(cur)+d+o.length)%o.length])}
+function gpCycle(d){const o=[...P.lg,...(P.have.pistol?['pistol']:[]),'fist'].filter(k=>k=='fist'||P.have[k]),cur=P.gun||'fist';equip(o[(o.indexOf(cur)+d+o.length)%o.length])}
 (function gp(now){requestAnimationFrame(gp);const g=[...(navigator.getGamepads?navigator.getGamepads():[])].find(p=>p&&p.connected);if(!g)return;
  if(!gpOn){gpOn=1;if(started)msg('<i class="ic i-gamepad"></i> เชื่อมต่อจอยแล้ว')}
  const dt=Math.min(.05,(now-gpLast)/1000);gpLast=now;const ax=i=>Math.abs(g.axes[i]||0)>.18?g.axes[i]:0,bd=i=>!!(g.buttons[i]&&g.buttons[i].pressed),bv=i=>g.buttons[i]?g.buttons[i].value:0,ed=i=>{const k='b'+i,v=bd(i),r=v&&!GPB[k];GPB[k]=v;return r};

@@ -287,3 +287,38 @@ body.lowq #game canvas{filter:none!important}body.lowq #game:after{display:none}
 
 #gun.rl{animation:mp5rl 1.7s ease-in-out}
 @keyframes mp5rl{0%{transform:translateY(0)}18%{transform:translateY(40%) rotate(6deg)}80%{transform:translateY(40%) rotate(6deg)}100%{transform:translateY(0)}}
+
+/* ===== ช่องอาวุธมุมขวาบน ===== */
+#wbar,#gunc{display:none!important}
+#wsel{position:absolute;right:14px;top:176px;width:268px;display:flex;flex-direction:column;gap:5px;pointer-events:auto;color:#fff;font-family:Oswald,Kanit,sans-serif;text-shadow:none}
+body:not(.playing) #wsel,body.incar #wsel{display:none}
+#wbig,.wc{position:relative;background:rgba(20,30,42,.8);border:1px solid #ffffff1f;border-radius:4px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 4px 16px #0006}
+#wbig{height:78px;padding:6px 14px 12px;display:flex;align-items:center;justify-content:space-between}
+#wbig:after,.wc:after{content:"";position:absolute;top:0;right:0;border-style:solid;border-width:0 15px 15px 0;border-color:transparent #8fa6b5b0 transparent transparent}
+#wmag{font:300 42px Oswald,Kanit;letter-spacing:.02em}
+#wres{font:300 17px Oswald,Kanit;opacity:.7;margin-left:3px}
+#wbi{width:118px;height:46px;object-fit:contain;filter:brightness(0) invert(1)}
+#wfist{font:500 16px Kanit;opacity:.85;display:none}
+.wbar{position:absolute;left:12px;right:12px;bottom:7px;height:4px;background:#ffffff24}
+.wbar u{display:block;height:100%;width:100%;background:#fff;transition:width .12s}
+#wrow{display:flex;gap:5px}
+.wc{flex:1;height:62px;cursor:pointer;overflow:hidden}
+.wc img{position:absolute;left:50%;top:7px;width:50px;height:28px;object-fit:contain;transform:translateX(-50%) rotate(30deg);filter:brightness(0) invert(1)}
+.wc b{position:absolute;left:7px;bottom:10px;font:400 14px Oswald,Kanit}
+.wc em{position:absolute;left:5px;top:3px;font:400 10px Oswald,Kanit;font-style:normal;opacity:.5}
+.wc .wbar{left:6px;right:6px;bottom:4px;height:2px}
+.wc .inf{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:300 28px Oswald,Kanit}
+.wc.on{border-color:#fff;background:rgba(52,70,90,.92)}
+.wc.no{opacity:.45}
+.wc.no .inf{display:block!important}
+.mobile #wsel{transform:scale(.85);transform-origin:100% 0;top:130px}
+#swp{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;padding:18px 22px;min-width:320px;text-align:center;color:#fff;font-family:Kanit}
+#swp h3{margin:0 0 4px;font:600 18px Kanit;color:#ffd36b}
+#swp p{margin:0 0 12px;font-size:15px}
+#swb{display:flex;flex-direction:column;gap:8px}
+#swb button{display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:10px;border:1px solid #ffffff44;background:linear-gradient(#2a3144,#151a28);color:#fff;font:500 15px Kanit;cursor:pointer;text-align:left}
+#swb button:hover{border-color:#ffd36b;background:linear-gradient(#3a4560,#1c2236)}
+#swb button img{width:64px;height:28px;object-fit:contain}
+#swb button span{flex:1}
+#swb button kbd{opacity:.6;font-size:12px}
+#swb button.no{justify-content:center}

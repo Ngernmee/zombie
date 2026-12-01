@@ -6,12 +6,12 @@ for(let i=0,n=0;n<30&&i<500;i++){const c=R();let x,z;if(c<.4){const k=((R()*7|0)
 // ---- อาวุธ ----
 function equip(t){if(!P.have[t]||P.gun==t)return;if(P.gun)P.mags[P.gun]=P.mag;P.gun=t;P.mag=P.mags[t];P.rel=0;$('gun').style.display=P.car?'none':'block';snd(300,.08,'square',.05)}
 function pickGun(t){const f=!P.have[t];P.have[t]=1;if(f){P.mags[t]=GUN[t].n;P.res+=t=='mp5'?30:12}else P.bag.ammo=Math.min(30,P.bag.ammo+1);if(!P.gun)equip(t)}
-once.Digit1=()=>equip('pistol');once.Digit2=()=>equip('rifle');once.Digit4=()=>equip('mp5');const gunCycle=()=>{const l=['pistol','rifle','mp5'].filter(k=>P.have[k]);if(l.length<2)return;const i=l.indexOf(P.gun);equip(l[(i+1)%l.length])};
+once.Digit1=()=>equip('pistol');once.Digit2=()=>equip('rifle');once.Digit4=()=>equip('mp5');const gunCycle=()=>{const l=[...P.lg,...(P.have.pistol?['pistol']:[])];if(l.length<2)return;const i=l.indexOf(P.gun);equip(l[(i+1)%l.length])};
 addEventListener('wheel',e=>{if(started&&!busy&&!P.car)gunCycle()});
 // ---- UI ----
 document.body.insertAdjacentHTML('beforeend',`<div id="tags"></div><div id="wbar" class="gl"><div class="ws" data-g="pistol"><img src="${A.pistol.src}"><b>1</b><small></small></div><div class="ws" data-g="rifle"><img src="${A.rifle.src}"><b>2</b><small></small></div><div class="ws" id="wbg"><span><i class="ic i-bag"></i></span><b>I</b></div></div>
 <div id="bag"><div class="bh"><h2><i class="ic i-bag"></i> กระเป๋า</h2><button id="bx"><i class="ic i-close"></i></button></div><div id="bg"></div><div class="bf">คลิกเลือกไอเทม · <b>คลิกขวา</b> = ใช้ / ให้ของ · I ปิด</div></div><div id="cm"><button data-a="use"><i class="ic i-hand"></i> ใช้</button><button data-a="give"><i class="ic i-gift"></i> ให้ของ</button></div>`);
-$('hint').insertAdjacentHTML('beforeend','<div><kbd>I</kbd> กระเป๋า <kbd>1</kbd><kbd>2</kbd><kbd>4</kbd> สลับปืน <kbd>G</kbd> ให้อาหาร</div>');
+$('hint').insertAdjacentHTML('beforeend','<div><kbd>I</kbd> กระเป๋า <kbd>1</kbd>-<kbd>4</kbd> สลับอาวุธ <kbd>G</kbd> ให้อาหาร</div>');
 document.querySelectorAll('#wbar .ws[data-g]').forEach(e=>e.onclick=()=>equip(e.dataset.g));$('wbg').onclick=()=>bagOpen()?closeBag():openBag();
 const bagOpen=()=>$('bag').style.display=='block',ITM=[['food','อาหาร',A.food.src],['ammo','กระสุน',A.ammo.src],['wood','ไม้',A.wood.src]],cnt=k=>k=='wood'?P.wood:P.bag[k];let selK=null;
 function renderBag(){let h='';const it=ITM.filter(i=>cnt(i[0])>0);for(let i=0;i<12;i++){const t=it[i];h+=t?`<div class="sl${selK==t[0]?' sel':''}" data-k="${t[0]}" title="${t[1]}"><img src="${t[2]}"><b>${cnt(t[0])}</b><small>${t[1]}</small></div>`:'<div class="sl em"></div>'}$('bg').innerHTML=h}
