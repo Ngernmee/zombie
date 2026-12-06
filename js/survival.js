@@ -2,7 +2,7 @@
 let noiseT=0,arrT=0,bagT=0;const SV=[],NAMEL=['สมชาย','สมหญิง','ลุงแดง','ป้าน้อย','น้องบอล','พี่ต้น','ครูมาลี','หมอเก่ง'];
 ['man','woman'].forEach(g=>['walk','run','idle'].forEach(k=>{const a=A[g+'_'+k],t=new THREE.Texture(),im=new Image();t.asp=a.w/a.h;t.magFilter=t.minFilter=THREE.LinearFilter;im.onload=()=>{t.image=im;t.needsUpdate=true};im.src=a.src;TX[g+'_'+k]=t;SM[g+'_'+k]=new T.SpriteMaterial({map:t,fog:true,alphaTest:.4})}));
 function spawnSV(x,z){const g=R()<.5?'man':'woman',s=new T.Sprite(SM[g+'_idle']);s.center.set(.5,0);s.position.set(x,0,z);sc.add(s);SV.push({s,x,z,g,st:'idle',fl:1,hurt:0,hp:3,max:3,m:'w',tx:x,tz:z,t:0,fed:0,fr:0,spot:null,nm:NAMEL[R()*8|0]})}
-for(let i=0,n=0;n<30&&i<500;i++){const c=R();let x,z;if(c<.4){const k=((R()*7|0)-3)*60;if(R()<.5){x=k+(R()-.5)*8;z=(R()-.5)*400}else{x=(R()-.5)*400;z=k+(R()-.5)*8}}else if(c<.8){const v=villages[R()*3|0];x=v[0]+(R()-.5)*140;z=v[1]+(R()-.5)*140}else{x=(R()-.5)*1900;z=4}if(free(x,z,1.5)){spawnSV(x,z);n++}}
+function genSurvivors(){for(let i=0,n=0;n<30&&i<500;i++){const c=R();let x,z;if(c<.4){const k=((R()*7|0)-3)*60;if(R()<.5){x=k+(R()-.5)*8;z=(R()-.5)*400}else{x=(R()-.5)*400;z=k+(R()-.5)*8}}else if(c<.8){const v=villages[R()*3|0];x=v[0]+(R()-.5)*140;z=v[1]+(R()-.5)*140}else{x=(R()-.5)*1900;z=4}if(free(x,z,1.5)){spawnSV(x,z);n++}}}
 // ---- อาวุธ ----
 function equip(t){if(!P.have[t]||P.gun==t)return;if(P.gun)P.mags[P.gun]=P.mag;P.gun=t;P.mag=P.mags[t];P.rel=0;$('gun').style.display=P.car?'none':'block';snd(300,.08,'square',.05)}
 function pickGun(t){const f=!P.have[t];P.have[t]=1;if(f){P.mags[t]=GUN[t].n;P.res+=t=='mp5'?30:12}else P.bag.ammo=Math.min(30,P.bag.ammo+1);if(!P.gun)equip(t)}
@@ -68,5 +68,5 @@ function tagsUpdate(){let k=0;$('xa').style.display=keys.Mouse2&&!P.car?'block':
  for(;k<TG.length;k++)TG[k].style.display='none';
  document.querySelectorAll('#wbar .ws[data-g]').forEach(e=>{const g=e.dataset.g;e.classList.toggle('on',P.gun==g);e.classList.toggle('no',!P.have[g]);e.lastChild.textContent=P.have[g]?(P.gun==g?P.mag:P.mags[g]):''});combatTick()}
 
-function svRay(d,maxT){let b=null,bt=maxT;SV.forEach(s=>{const vx=s.x-cam.position.x,vy=1.1-cam.position.y,vz=s.z-cam.position.z,t=vx*d.x+vy*d.y+vz*d.z;if(t<0||t>=bt)return;if(Math.hypot(vx-d.x*t,(vy-d.y*t)*.6,vz-d.z*t)<.7){b=s;bt=t}});return b?{s:b,t:bt}:null}
+function svRay(d,maxT,ox,oy,oz){ox=ox==null?cam.position.x:ox;oy=oy==null?cam.position.y:oy;oz=oz==null?cam.position.z:oz;let b=null,bt=maxT;SV.forEach(s=>{const vx=s.x-ox,vy=1.1-oy,vz=s.z-oz,t=vx*d.x+vy*d.y+vz*d.z;if(t<0||t>=bt)return;if(Math.hypot(vx-d.x*t,(vy-d.y*t)*.6,vz-d.z*t)<.7){b=s;bt=t}});return b?{s:b,t:bt}:null}
 function hurtSV(s,d){s.hp-=d;s.dm=.7;snd(180,.1,'sawtooth',.08);msg('<i class="ic i-warn"></i> คุณยิงโดน '+s.nm+'!')}

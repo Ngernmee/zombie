@@ -1,4 +1,6 @@
-const $=i=>document.getElementById(i),R=Math.random,T=THREE,PI=Math.PI,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const $=i=>document.getElementById(i),T=THREE,PI=Math.PI,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+let R=Math.random;
+function mulberry32(a){a=a>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const keys={},once={};let busy=0,started=0,dead=0,iv,tm=0,fcd=0,sw=0,spT=0,mt,mapOpen=0;
 let mobile='ontouchstart' in window;if(mobile)document.body.classList.add('mobile');
 function press(k,d){keys[k]=d;if(d&&once[k]&&started&&!busy&&!dead&&(!mapOpen||k=='KeyM'))once[k]()}
@@ -54,24 +56,29 @@ function facade(kind){const c=document.createElement('canvas');c.width=c.height=
  x.fillStyle='#0003';x.fillRect(0,31,64,2);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t}
 const FAC=[0,1,2,3,4,5].map(facade),roofM=Mt(0x55585c);
 function bmat(w,d,h){const k=R()*6|0,s=r=>{const t=FAC[k].clone();t.needsUpdate=true;t.repeat.set(Math.max(1,Math.round(r/8)),Math.max(1,Math.round(h/8)));return new T.MeshLambertMaterial({map:t})},sx=s(d),sz=s(w);return[sx,sx,roofM,roofM,sz,sz]}
-for(let i=-4;i<4;i++)for(let j=-4;j<4;j++){const q=new T.Mesh(new T.PlaneGeometry(42,42),swm);q.rotation.x=-PI/2;q.position.set(i*60+30,.02,j*60+30);sc.add(q)}
-for(let i=-4;i<4;i++)for(let j=-4;j<4;j++){if(!i&&!j)continue;{const hh=8+R()*22;box(i*60+30,j*60+30,34,34,hh,bmat(34,34,hh))}}
 const WM=Mt(0xc9b27c,TX.wall),PM=Mt(0xffffff,TX.plank);
 box(30,23,14,1,4,WM);box(23,30,1,14,4,WM);box(37,30,1,14,4,WM);box(25.75,37,5.5,1,4,WM);box(34.25,37,5.5,1,4,WM);
 const roof=new T.Mesh(new T.BoxGeometry(14.4,.3,14.4),Mt(0x6b2a2a));roof.position.set(30,4.15,30);sc.add(roof);
 let bar=null;
 function pump(){}
-pump(131,0);
-villages.forEach(v=>{for(let i=0;i<12;i++){const x=v[0]+(R()-.5)*120,z=v[1]+(R()-.5)*120;if(free(x,z,9))house(x,z,9+R()*4,8+R()*3,new T.Color().setHSL(.08,.4,.4+R()*.2))}});
-pump(villages[0][0]-70,villages[0][1]);pump(villages[1][0]+70,villages[1][1]);
-buildWorld();for(let i=0;i<650;i++){const x=(R()-.5)*2700,z=(R()-.5)*2700;if(Math.abs(x)<230&&Math.abs(z)<230||!free(x,z,3)||roadBand(x,z))continue;const s=new T.Sprite(SM.tree);s.center.set(.5,0);s.scale.set(7.5*TX.tree.asp,7.5,1);s.position.set(x,0,z);sc.add(s);TREES.push(x,z)}
 const IT={pistol:.55,rifle:.5,mp5:.55,shotgun:.42,ammo:.7,food:.6,wood:.5,med:.6};
-function addItem(t,x,z){const s=new T.Sprite(SM[t]);s.center.set(.5,0);s.scale.set(IT[t]*TX[t].asp,IT[t],1);s.position.set(x,.3,z);sc.add(s);I.push({t,s,x,z})}
+function addItem(t,x,z){const s=new T.Sprite(SM[t]);s.center.set(.5,0);s.scale.set(IT[t]*TX[t].asp,IT[t],1);s.position.set(x,.3,z);sc.add(s);I.push({t,s,x,z,uid:nextUid++})}
 function scatter(t,n,cx,cz,rg){for(let i=0;i<n;){const x=cx+(R()-.5)*rg,z=cz+(R()-.5)*rg;if(!free(x,z,1.5))continue;addItem(t,x,z);i++}}
-scatter('pistol',8,0,0,420);scatter('rifle',5,0,0,420);scatter('ammo',25,0,0,420);scatter('food',30,0,0,420);scatter('wood',8,0,0,420);
-villages.forEach(v=>{scatter('pistol',3,v[0],v[1],140);scatter('rifle',2,v[0],v[1],140);scatter('ammo',8,v[0],v[1],140);scatter('food',10,v[0],v[1],140);scatter('wood',3,v[0],v[1],140)});
-scatter('food',60,0,0,2600);scatter('ammo',30,0,0,2600);scatter('pistol',10,0,0,2600);scatter('wood',10,0,0,2600);worldItems();
-HL.forEach(l=>addItem(l[0],l[1],l[2]));scatter('shotgun',4,0,0,420);villages.forEach(v=>scatter('shotgun',1,v[0],v[1],140));scatter('shotgun',6,0,0,2600);scatter('mp5',4,0,0,420);villages.forEach(v=>scatter('mp5',1,v[0],v[1],140));scatter('mp5',6,0,0,2600);addItem('wood',27,27);addItem('wood',33,27);addItem('food',27,33);addItem('pistol',33,33);
+let nextUid=1,worldReady=0;
+// ===== สร้างโลก: เรียกครั้งเดียวตอนเริ่มเกม ใส่ seed เดียวกันทุกเครื่อง = แผนที่/ของ/บ้านเหมือนกันทุกคน =====
+function startWorldGen(seed){
+ if(worldReady)return;worldReady=1;
+ if(seed!=null)R=mulberry32(seed);
+ for(let i=-4;i<4;i++)for(let j=-4;j<4;j++){const q=new T.Mesh(new T.PlaneGeometry(42,42),swm);q.rotation.x=-PI/2;q.position.set(i*60+30,.02,j*60+30);sc.add(q)}
+ for(let i=-4;i<4;i++)for(let j=-4;j<4;j++){if(!i&&!j)continue;{const hh=8+R()*22;box(i*60+30,j*60+30,34,34,hh,bmat(34,34,hh))}}
+ villages.forEach(v=>{for(let i=0;i<12;i++){const x=v[0]+(R()-.5)*120,z=v[1]+(R()-.5)*120;if(free(x,z,9))house(x,z,9+R()*4,8+R()*3,new T.Color().setHSL(.08,.4,.4+R()*.2))}});
+ buildWorld();for(let i=0;i<650;i++){const x=(R()-.5)*2700,z=(R()-.5)*2700;if(Math.abs(x)<230&&Math.abs(z)<230||!free(x,z,3)||roadBand(x,z))continue;const s=new T.Sprite(SM.tree);s.center.set(.5,0);s.scale.set(7.5*TX.tree.asp,7.5,1);s.position.set(x,0,z);sc.add(s);TREES.push(x,z)}
+ scatter('pistol',8,0,0,420);scatter('rifle',5,0,0,420);scatter('ammo',25,0,0,420);scatter('food',30,0,0,420);scatter('wood',8,0,0,420);
+ villages.forEach(v=>{scatter('pistol',3,v[0],v[1],140);scatter('rifle',2,v[0],v[1],140);scatter('ammo',8,v[0],v[1],140);scatter('food',10,v[0],v[1],140);scatter('wood',3,v[0],v[1],140)});
+ scatter('food',60,0,0,2600);scatter('ammo',30,0,0,2600);scatter('pistol',10,0,0,2600);scatter('wood',10,0,0,2600);worldItems();
+ HL.forEach(l=>addItem(l[0],l[1],l[2]));scatter('shotgun',4,0,0,420);villages.forEach(v=>scatter('shotgun',1,v[0],v[1],140));scatter('shotgun',6,0,0,2600);scatter('mp5',4,0,0,420);villages.forEach(v=>scatter('mp5',1,v[0],v[1],140));scatter('mp5',6,0,0,2600);addItem('wood',27,27);addItem('wood',33,27);addItem('food',27,33);addItem('pistol',33,33);
+ genEvents();genSurvivors();
+}
 const C={x:30,z:48,rot:PI,v:0,fuel:25,on:0},car=new T.Group();
 [[2.2,.9,4.4,0,.7,0,0xc0392b],[1.9,.7,2.2,0,1.5,.3,0x2c3e50]].forEach(a=>{const m=new T.Mesh(new T.BoxGeometry(a[0],a[1],a[2]),Mt(a[6]));m.position.set(a[3],a[4],a[5]);car.add(m)});
 [[-1.1,-1.5],[1.1,-1.5],[-1.1,1.5],[1.1,1.5]].forEach(a=>{const w=new T.Mesh(new T.CylinderGeometry(.45,.45,.4,8),Mt(0x111));w.rotation.z=PI/2;w.position.set(a[0],.45,a[1]);car.add(w)});
@@ -121,11 +128,16 @@ function hackGame(done){document.exitPointerLock&&document.exitPointerLock();let
  $('cx').onclick=closeMg}
 // ---------- ยิง ----------
 const dv=new T.Vector3();
+function hitscan(g,ox,oy,oz,dx,dy,dz){let best=null,bt=80;
+ Z.forEach(q=>{const vx=q.x-ox,vy=1.2-oy,vz=q.z-oz,t=vx*dx+vy*dy+vz*dz;if(t<0||t>=bt)return;const a=vx-dx*t,b=vy-dy*t,c=vz-dz*t;if(Math.hypot(a,b*.6,c)<.8){best=q;bt=t}});
+ const sv=svRay({x:dx,y:dy,z:dz},best?bt:80,ox,oy,oz);if(sv){hurtSV(sv.s,g.dmg);best=null}if(best&&free(ox+dx*bt*.5,oz+dz*bt*.5,0)){best.hp-=g.dmg;best.hit=.25;best.aw=1;best.wt=6;best.wx=ox;best.wz=oz;best.x+=dx*.5;best.z+=dz*.5;if(best.hp<=0){kills++;kill(Z.indexOf(best))}}}
 function shoot(){if(!P.gun||P.car||P.rel>0||fcd>0)return;const g=GUN[P.gun];if(P.mag<=0){msg('กระสุนหมด กด R');fcd=.4;return}
  P.mag--;fcd=g.cd;noiseT=3;shotSnd(P.gun);const gu=$('gun');gu.classList.add('k');setTimeout(()=>gu.classList.remove('k'),80);
- cam.getWorldDirection(dv);if(P.gun=='shotgun'){shotgunBlast(g);return}let best=null,bt=80;
- Z.forEach(q=>{const vx=q.x-cam.position.x,vy=1.2-cam.position.y,vz=q.z-cam.position.z,t=vx*dv.x+vy*dv.y+vz*dv.z;if(t<0||t>=bt)return;const a=vx-dv.x*t,b=vy-dv.y*t,c=vz-dv.z*t;if(Math.hypot(a,b*.6,c)<.8){best=q;bt=t}});
- const sv=svRay(dv,best?bt:80);if(sv){hurtSV(sv.s,g.dmg);best=null}if(best&&free(cam.position.x+dv.x*bt*.5,cam.position.z+dv.z*bt*.5,0)){best.hp-=g.dmg;best.hit=.25;best.aw=1;best.wt=6;best.wx=P.x;best.wz=P.z;best.x+=dv.x*.5;best.z+=dv.z*.5;if(best.hp<=0){kills++;kill(Z.indexOf(best))}}}
+ cam.getWorldDirection(dv);
+ if(netSendShot)netSendShot(P.gun,cam.position.x,cam.position.y,cam.position.z,dv.x,dv.y,dv.z);
+ if(netIsClient){return}
+ if(P.gun=='shotgun'){shotgunBlast(g,cam.position.x,cam.position.y,cam.position.z,dv.x,dv.y,dv.z);return}
+ hitscan(g,cam.position.x,cam.position.y,cam.position.z,dv.x,dv.y,dv.z)}
 function kill(i){corpse(Z[i]);sc.remove(Z[i].s);Z.splice(i,1)}
 function die(){onDie();dead=1;document.exitPointerLock&&document.exitPointerLock();document.body.classList.remove('playing');const s=$('story');s.className='dead';s.style.display='flex';$('sb').innerHTML='<div class=skull>YOU DIED</div><h1>คุณตายแล้ว</h1><p>รอดชีวิตมาได้ <b>'+Math.floor(tm/288)+'</b> วัน</p><button onclick="location.reload()">เริ่มใหม่</button>'}
 // ---------- เกมลูป ----------
@@ -137,13 +149,17 @@ function update(dt){tm+=dt;fcd-=dt;const h=(7+tm/12)%24,d=cl(.5+.9*Math.cos((h-1
  if(P.car)drive(dt);else walk(dt);
  car.position.set(C.x,0,C.z);car.rotation.y=C.rot;car.visible=true;
  if(keys.Mouse0)shoot();const aim=keys.Mouse2&&!P.car;cam.fov+=((aim?45:75)-cam.fov)*.2;cam.updateProjectionMatrix();const rl=P.rel>0;$('gun').classList.toggle('a',!!aim&&!rl);if(P.gun)gunImg(aim,rl);
- if(!P.car)for(let i=I.length-1;i>=0;i--){const o=I[i];if(dist(P,o)>1.8){if(o.decl&&dist(P,o)>3)o.decl=0;continue}if(o.decl)continue;let m='';
-  if(o.t=='pistol'||o.t=='rifle'||o.t=='mp5'||o.t=='shotgun'){if(!pickGun(o.t,o)){o.decl=1;continue}m='<i class="ic i-gun"></i> เก็บปืน'}
-  else if(o.t=='ammo'){P.bag.ammo++;m='<i class="ic i-box"></i> เก็บกระสุนเข้ากระเป๋า (กด I)'}else if(o.t=='food'){P.bag.food++;m='<i class="ic i-food"></i> เก็บอาหารเข้ากระเป๋า (กด I)'}else if(o.t=='med'){P.bag.med=(P.bag.med||0)+1;m='<i class="ic i-med"></i> เก็บชุดปฐมพยาบาล (กด I)'}else{P.wood++;m='<i class="ic i-wood"></i> เก็บไม้'}
-  msg(m);sfx('pick');sc.remove(o.s);I.splice(i,1)}
- spT-=dt;if(night&&Z.length<ZCAP&&spT<=0){spT=ZINT;const a=R()*PI*2,r=25+R()*20,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;if(free(x,z,1)){const s=new T.Sprite(SM.zombie);s.center.set(.5,0);s.scale.set(2.4*TX.zombie.asp,2.4,1);sc.add(s);Z.push(mkZ(s,x,z))}}
- zombiesUpdate(dt,night);svUpdate(dt,night);tagsUpdate();evUpdate(dt,night);
+ if(!P.car)for(let i=I.length-1;i>=0;i--){const o=I[i];if(dist(P,o)>1.8){if(o.decl&&dist(P,o)>3)o.decl=0;continue}if(o.decl)continue;
+  if(netIsClient){o.decl=1;netSendPickup(o.uid);continue}
+  const m=applyPickupEffect(o);if(m==null){o.decl=1;continue}
+  msg(m);sfx('pick');sc.remove(o.s);I.splice(i,1);if(netIsHost)netItemRemoved(o.uid)}
+ if(!netIsClient){
+  spT-=dt;if(night&&Z.length<ZCAP&&spT<=0){spT=ZINT;const a=R()*PI*2,r=25+R()*20,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;if(free(x,z,1)){const s=new T.Sprite(SM.zombie);s.center.set(.5,0);s.scale.set(2.4*TX.zombie.asp,2.4,1);sc.add(s);const q=mkZ(s,x,z);if(netIsHost)q.nid=zNextId++;Z.push(q)}}
+  zombiesUpdate(dt,night);svUpdate(dt,night);evUpdate(dt,night);
  }
+ tagsUpdate();if(netActive)netTick(dt);
+ }
+let zNextId=1;
 function walk(dt){const sp=[3.2,1.6,.8][P.st]*(keys.ShiftLeft&&P.st==0?1.9:1),f=(keys.KeyW?1:0)-(keys.KeyS?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),s=Math.sin(P.yaw),c=Math.cos(P.yaw),n=Math.hypot(f,r)||1;
  P.x+=(-s*f+c*r)/n*sp*dt;P.z+=(-c*f-s*r)/n*sp*dt;push(P,.5);P.x=cl(P.x,-1400,1400);P.z=cl(P.z,-1400,1400);
  P.vy-=18*dt;P.j+=P.vy*dt;if(P.j<=0){P.j=0;P.vy=0}P.y+=([1.7,1.1,.5][P.st]-P.y)*Math.min(1,10*dt);

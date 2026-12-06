@@ -8,7 +8,7 @@ const hz=$('hordes');
 for(let i=0;i<9;i++){const t=new Image();t.src=A.tree.src;t.className='mt';t.style.cssText=`left:${i*12-4+R()*4}%;height:${24+R()*14}vh`;hz.appendChild(t)}
 for(let i=0;i<6;i++){const z=new Image();z.src=A.zombie.src;z.className='mz';z.style.cssText=`height:${14+R()*10}vh;bottom:${R()*7}vh;animation-duration:${32+R()*28}s,${.7+R()*.4}s;animation-delay:${-R()*50}s,0s`;hz.appendChild(z)}
 $('play').onclick=()=>{$('mode').style.display='flex'};
-document.querySelectorAll('#mode [data-m]').forEach(b=>{if((b.dataset.m=='mobile')==('ontouchstart' in window))b.classList.add('rec');b.onclick=()=>{mobile=b.dataset.m=='mobile';document.body.classList.toggle('mobile',mobile);if(mobile)goFS();$('mode').style.display='none';$('menu').classList.add('out');setTimeout(()=>{$('menu').style.display='none';$('story').style.display='flex'},700)}});
+document.querySelectorAll('#mode [data-m]').forEach(b=>{if((b.dataset.m=='mobile')==('ontouchstart' in window))b.classList.add('rec');b.onclick=()=>{mobile=b.dataset.m=='mobile';document.body.classList.toggle('mobile',mobile);if(mobile)goFS();$('mode').style.display='none';$('menu').classList.add('out');setTimeout(()=>{$('menu').style.display='none';$('onl').style.display='flex'},700)}});
 $('how').onclick=()=>$('howto').style.display='flex';$('hx').onclick=()=>$('howto').style.display='none';
 setInterval(()=>{if(R()<.5){$('menu').classList.add('fl');setTimeout(()=>$('menu').classList.remove('fl'),120)}},5000);
 })();
